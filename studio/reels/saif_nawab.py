@@ -652,6 +652,7 @@ def build_audio(reel: Reel, out: Path):
     except Exception:
         pass
     stabs += [reel.Ls[i] + 0.02 for i in (2, 3, 4, 5)] + [reel.Ls[7] + 0.02]
+    stabs = [x for x in stabs if x is not None]
     for j, st in enumerate(stabs):
         ch = chords[j % 4]
         place(music, st, brass(ch, 0.6), 0.55)
