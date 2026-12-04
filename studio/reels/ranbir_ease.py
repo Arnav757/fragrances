@@ -60,6 +60,10 @@ class Reel(rv.Reel):
         lvl = clamp(lvl_target + bump)
         self.meter(ctx, 140, y, 800, 56, lvl, "EFFORT", f"{round(lvl * 100)}%", col=AMBER)
 
+    def backdrop(self, ctx, key, t):
+        ctx.set_source_rgb(0.08, 0.06, 0.03)
+        ctx.paint()
+
     def film_frame(self, ctx, key, x, y, w, h, lab=None, a=1.0):
         """One frame of a film strip: dark border, sprocket holes, a face-centred crop."""
         ctx.save()
@@ -179,8 +183,7 @@ class Reel(rv.Reel):
         t_same = self.t_(["Same", "face"], 3, s1 - 2.2)
         t_diff = self.t_(["different", "completely"], 3, s1 - 1.3)
         if t < t_same - 0.05:
-            ctx.set_source_rgb(0.08, 0.06, 0.03)
-            ctx.paint()
+            self.backdrop(ctx, "07", t)
             g = cairo.RadialGradient(W / 2, 900, 0, W / 2, 900, 900)
             g.add_color_stop_rgba(0, *AMBER, 0.25)
             g.add_color_stop_rgba(1, *AMBER, 0)
@@ -236,8 +239,7 @@ class Reel(rv.Reel):
         t_suit = self.t_(["suit", "black"], 4, t_denim + 0.9)
         t_bike = self.t_(["leather", "bike"], 4, t_suit + 1.0)
         t_loud = self.t_(["fussy", "loud"], 4, s1 - 1.2)
-        ctx.set_source_rgb(0.08, 0.06, 0.03)
-        ctx.paint()
+        self.backdrop(ctx, "08", t)
         g = cairo.RadialGradient(W / 2, 850, 0, W / 2, 850, 950)
         g.add_color_stop_rgba(0, *AMBER, 0.22)
         g.add_color_stop_rgba(1, *AMBER, 0)
