@@ -80,25 +80,23 @@ class Edit:
 
     def build_shots(self):
         Ls, Le = self.Ls, self.Le
-        S = [("hands", 0.0, None, "push", dict(z=(1.45, 1.12), fade=0.5, lb=True))]
+        S = [("hands", 0.0, None, "push", dict(z=(1.1, 1.0), fade=0.5, lb=True))]
         t_there = self.w("there", 0, Ls[0] + 1.6) - 0.05
-        S.append(("rayban", t_there, None, "push", dict(z=(1.25, 1.45))))
-        n = len(MONTAGE)
-        step = max(0.34, (Ls[2] - Ls[1]) / n)
-        for i, k in enumerate(MONTAGE):
-            S.append((k, Ls[1] + i * step, None, "punch", {}))
-        S.append(("duality", Ls[2], None, "push", dict(z=(1.0, 1.12))))
-        S.append(("sepia", self.w("dangerous", 2, Ls[2] + 1.3) - 0.05, None, "push", dict(z=(1.05, 1.2), rot=(-2.5, 1.5))))
-        S.append(("c_cheek", self.w("never", 2, Ls[3] - 1.2) - 0.05, None, "push", dict(z=(1.1, 1.3))))
-        S.append(("gym", Ls[3], None, "push", dict(z=(1.0, 1.25))))
-        S.append(("prem", self.w("shirtless", 3, Ls[3] + 2.2) - 0.05, None, "push", dict(z=(1.0, 1.1))))
-        S.append(("wanted", Ls[4], None, "behind", dict(z=(1.02, 1.14), lb=True)))
-        S.append(("phone", Ls[5], None, "tweets", dict(z=(1.0, 1.1))))
-        t6 = Ls[6] + 0.9
-        for i, k in enumerate(("bw_sax", "c_purple", "c_lying")):
-            S.append((k, t6 + 0.42 * i, None, "punch", {}))
-        S.append(("rayban", t6 + 1.26, None, "push", dict(z=(1.35, 1.55), mono=True, lb=True)))
-        self.t_quote = max(Le[6] + 0.1, t6 + 1.5)
+        S.append(("rayban", t_there, None, "card", dict(rot=-3)))
+        half = (Ls[2] - Ls[1]) / 2
+        S.append((tuple(MONTAGE[:4]), Ls[1], None, "grid", {}))
+        S.append((tuple(MONTAGE[4:]), Ls[1] + half, None, "grid", dict(alt=True)))
+        S.append(("duality", Ls[2], None, "card", dict(rot=2.5, w=0.9)))
+        S.append(("sepia", self.w("dangerous", 2, Ls[2] + 1.3) - 0.05, None, "card", dict(rot=-2, w=0.9)))
+        S.append(("c_cheek", self.w("never", 2, Ls[3] - 1.2) - 0.05, None, "card", dict(rot=3)))
+        S.append(("gym", Ls[3], None, "card", dict(rot=-2.5)))
+        S.append(("prem", self.w("shirtless", 3, Ls[3] + 2.2) - 0.05, None, "push", dict(z=(1.0, 1.04))))
+        S.append(("wanted", Ls[4], None, "behind", dict(z=(1.0, 1.05), lb=True)))
+        S.append(("phone", Ls[5], None, "tweets", dict(z=(1.0, 1.04))))
+        t6 = Ls[6] + 0.6
+        S.append((("bw_sax", "c_purple", "c_lying"), t6, None, "strips", {}))
+        S.append(("rayban", t6 + 1.5, None, "card", dict(rot=0, mono=True, lb=True)))
+        self.t_quote = max(Le[6] + 0.1, t6 + 1.8)
         S.append((None, self.t_quote + 2.0, 3.0, "end", {}))
         bh = [x["start"] + LEAD for x in self.words if x["word"].strip(" .,").lower() == "bhai" and x["start"] + LEAD >= Ls[4] - 0.05]
         self.t_bhai = bh[0] if bh else Le[4] - 0.5
@@ -230,6 +228,14 @@ class Edit:
             if o.get("fade"):
                 ctx.set_source_rgba(0, 0, 0, 1 - e_out(prog(k, 0, o["fade"])))
                 ctx.paint()
+        elif kind == "card":
+            self.backdrop(ctx, key, t)
+            self.print_card(ctx, key, k, u, o)
+        elif kind == "grid":
+            self.backdrop(ctx, key[0], t)
+            self.grid(ctx, key, k, o.get("alt", False))
+        elif kind == "strips":
+            self.strips(ctx, key, k)
         elif kind == "punch":
             z = lerp(1.32, 1.06, e_out(prog(k, 0, 0.3))) + 0.04 * u
             self.draw(ctx, key, self.cam(key, z))
@@ -306,6 +312,123 @@ class Edit:
             self.sc_end(ctx, k)
         self.type_layer(ctx, t, key, kind, k)
 
+    def backdrop(self, ctx, key, t):
+        """The photo itself, blurred and dark, filling the frame; a giant outline name scrolls across it."""
+        ph = self.ph[key]
+        paint_cam(ctx, ph.bg, ph.w, ph.h, ph.w / 2, ph.h / 2, cover_scale(ph.w, ph.h) * 1.15)
+        ctx.set_source_rgba(0.02, 0.015, 0.01, 0.5)
+        ctx.paint()
+        ctx.save()
+        ctx.select_font_face(HEAVY)
+        ctx.set_font_size(300)
+        word = "SALMAN KHAN  \u2014  "
+        tw = ctx.text_extents(word).x_advance
+        for row, (y, sp) in enumerate(((560, 1), (1360, -1))):
+            off = (t * 140 * sp) % tw
+            x = -off if sp > 0 else off - tw
+            while x < W:
+                ctx.move_to(x, y)
+                ctx.text_path(word)
+                x += tw
+            ctx.set_source_rgba(*CREAM, 0.16)
+            ctx.set_line_width(2.5)
+            ctx.stroke()
+        ctx.restore()
+
+    def print_card(self, ctx, key, k, u, o):
+        """The whole photo as a print: cream border, soft shadow, settles in with a tilt and drifts."""
+        ph = self.ph[key]
+        maxw, maxh = W * o.get("w", 0.82), H * 0.6
+        sc = min(maxw / ph.w, maxh / ph.h) * (1 + 0.035 * u)
+        w, h = ph.w * sc, ph.h * sc
+        e = e_out(prog(k, 0, 0.5))
+        cx, cy = W / 2, H * 0.45 + (1 - e) * 220
+        rot = math.radians(o.get("rot", 0) * lerp(2.6, 1.0, e_back(prog(k, 0, 0.6), 1.4)))
+        border = 18
+        ctx.save()
+        ctx.translate(cx, cy)
+        ctx.rotate(rot)
+        ctx.push_group()
+        for i, (d, a) in enumerate(((34, 0.12), (22, 0.18), (12, 0.25))):
+            ctx.set_source_rgba(0, 0, 0, a)
+            ctx.rectangle(-w / 2 - border + d * 0.3, -h / 2 - border + d, w + 2 * border, h + 2 * border)
+            ctx.fill()
+        ctx.set_source_rgb(*CREAM)
+        ctx.rectangle(-w / 2 - border, -h / 2 - border, w + 2 * border, h + 2 * border)
+        ctx.fill()
+        ctx.rectangle(-w / 2, -h / 2, w, h)
+        ctx.clip()
+        ctx.scale(sc, sc)
+        ctx.set_source_surface(ph.grey if o.get("mono") else ph.full, -ph.w / 2, -ph.h / 2)
+        ctx.get_source().set_filter(cairo.FILTER_GOOD)
+        ctx.paint()
+        ctx.pop_group_to_source()
+        ctx.paint_with_alpha(clamp(k / 0.12))
+        ctx.restore()
+
+    def cell(self, ctx, key, x, y, w, h, kk, rot=0.0):
+        ph = self.ph[key]
+        if kk <= 0:
+            return
+        ctx.save()
+        ctx.translate(x + w / 2, y + h / 2)
+        ctx.rotate(math.radians(rot) * (1 - kk))
+        ctx.scale(lerp(0.7, 1.0, kk), lerp(0.7, 1.0, kk))
+        ctx.set_source_rgba(0, 0, 0, 0.3 * kk)
+        ctx.rectangle(-w / 2 + 8, -h / 2 + 14, w, h)
+        ctx.fill()
+        ctx.set_source_rgba(*CREAM, kk)
+        ctx.rectangle(-w / 2 - 8, -h / 2 - 8, w + 16, h + 16)
+        ctx.fill()
+        ctx.rectangle(-w / 2, -h / 2, w, h)
+        ctx.clip()
+        fx, fy = (self.faces[key][0], self.faces[key][1]) if key in self.faces else (ph.w / 2, ph.h * 0.42)
+        sc = max(w / ph.w, h / ph.h)
+        cx = min(max(fx, w / 2 / sc), ph.w - w / 2 / sc)
+        cy = min(max(fy + 0.06 * h / sc, h / 2 / sc), ph.h - h / 2 / sc)
+        ctx.scale(sc, sc)
+        ctx.set_source_surface(ph.full, -cx, -cy)
+        ctx.get_source().set_filter(cairo.FILTER_GOOD)
+        ctx.paint_with_alpha(kk)
+        ctx.restore()
+
+    def grid(self, ctx, keys, k, alt):
+        """A 2x2 moodboard: the four prints drop in one after another."""
+        mx, top, gap = 70, 250, 34
+        cw = (W - 2 * mx - gap) / 2
+        ch = 640
+        pos = [(mx, top), (mx + cw + gap, top + 60), (mx, top + ch + gap + 20), (mx + cw + gap, top + ch + gap + 80)]
+        if alt:
+            pos = [(px, py + (40 if i % 2 == 0 else -40)) for i, (px, py) in enumerate(pos)]
+        for i, key in enumerate(keys):
+            kk = e_back(prog(k, 0.12 * i, 0.4), 1.6)
+            self.cell(ctx, key, pos[i][0], pos[i][1], cw, ch, clamp(kk), rot=(-6, 5, 4, -5)[i])
+
+    def strips(self, ctx, keys, k):
+        """Three tall strips slide in from alternate ends."""
+        ctx.set_source_rgb(0.02, 0.02, 0.02)
+        ctx.paint()
+        gap = 14
+        sw = (W - 2 * gap) / 3
+        for i, key in enumerate(keys):
+            ph = self.ph[key]
+            e = e_out(prog(k, 0.1 * i, 0.5))
+            dy = (1 - e) * H * (1 if i % 2 == 0 else -1)
+            x = i * (sw + gap)
+            ctx.save()
+            ctx.rectangle(x, 0, sw, H)
+            ctx.clip()
+            fx, fy = (self.faces[key][0], self.faces[key][1]) if key in self.faces else (ph.w / 2, ph.h * 0.42)
+            sc = max(sw / ph.w, H / ph.h) * (1 + 0.04 * k)
+            cx = min(max(fx, sw / 2 / sc), ph.w - sw / 2 / sc)
+            cy = min(max(fy, H / 2 / sc), ph.h - H / 2 / sc)
+            ctx.translate(x + sw / 2, H / 2 + dy)
+            ctx.scale(sc, sc)
+            ctx.set_source_surface(ph.full, -cx, -cy)
+            ctx.get_source().set_filter(cairo.FILTER_GOOD)
+            ctx.paint()
+            ctx.restore()
+
     def type_layer(self, ctx, t, key, kind, k):
         t_title_out = self.S[1][1] - 0.15
         if t < self.S[1][1]:
@@ -357,16 +480,16 @@ class Edit:
         if kind != "end":
             # zoom-blur + punch on the first frames after a cut
             if kc < 0.16:
-                z = 1 + 0.05 * math.exp(-kc / 0.07)
+                z = 1 + 0.02 * math.exp(-kc / 0.07)
                 M = np.float32([[z, 0, (1 - z) * W / 2], [0, z, (1 - z) * H / 2]])
                 img = cv2.warpAffine(img, M, (W, H), borderMode=cv2.BORDER_REFLECT)
                 acc = img.astype(np.float32)
                 for i in range(1, 5):
-                    zz = 1 + 0.018 * i * (1 - kc / 0.16)
+                    zz = 1 + 0.008 * i * (1 - kc / 0.16)
                     M = np.float32([[zz, 0, (1 - zz) * W / 2], [0, zz, (1 - zz) * H / 2]])
                     acc += cv2.warpAffine(img, M, (W, H), borderMode=cv2.BORDER_REFLECT)
                 img = (acc / 5).astype(np.uint8)
-            if key not in BW:
+            if not isinstance(key, tuple) and key not in BW:
                 b, g, r = cv2.split(img)
                 img = cv2.merge([cv2.LUT(b, self.lut[0]), cv2.LUT(g, self.lut[1]), cv2.LUT(r, self.lut[2])])
         f = img.astype(np.float32)
@@ -381,14 +504,14 @@ class Edit:
         # white flash on cuts (montage + punches) and a soft warm leak on the big ones
         if kind in ("punch",) and kc < 0.07:
             f = f + 140 * (1 - kc / 0.07)
-        if kc < 0.35 and kind in ("push", "behind", "tweets"):
+        if kc < 0.35 and kind in ("push", "behind", "tweets", "card", "grid"):
             x = lerp(-300, W + 300, kc / 0.35)
             yy, xx = np.ogrid[0:H:8, 0:W:8]
             leak = np.exp(-(((xx - x) / 260.0) ** 2 + ((yy - H * 0.3) / 700.0) ** 2))
             leak = cv2.resize(leak.astype(np.float32), (W, H))[..., None] * math.sin(math.pi * kc / 0.35)
             f = f + leak * np.array([40, 110, 200], np.float32)
         # chromatic fringing: always a little, a lot on cuts
-        d = int(round(2 + 9 * math.exp(-kc / 0.08))) if kind != "end" else 1
+        d = int(round(1 + 5 * math.exp(-kc / 0.07))) if kind != "end" else 1
         if d > 0:
             f[:, d:, 2] = f[:, :-d, 2].copy()
             f[:, :-d, 0] = f[:, d:, 0].copy()
