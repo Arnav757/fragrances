@@ -33,7 +33,9 @@ MONO = "IBM Plex Mono"
 ORANGE = (1.0, 0x4F / 255, 0x2A / 255)
 CREAM = (1.0, 0.95, 0.86)
 BW = {"hands": False, "duality": False}  # photos to keep in their own colour (others graded)
-LEAD = 0.6
+LEAD = 1.9
+STACK = ["bw_eyes", "rayban", "c_maroon", "sepia", "bw_tee", "ash", "c_red", "gym", "duality", "sanju_paisley", "c_cheek", "prem", "hands"]
+STEP = 0.12
 MONTAGE = ["bw_eyes", "c_maroon", "bw_tee", "c_denim", "c_red", "bw_varsity", "c_vest", "bw_call"]
 
 
@@ -80,18 +82,21 @@ class Edit:
 
     def build_shots(self):
         Ls, Le = self.Ls, self.Le
-        S = [("hands", 0.0, None, "push", dict(z=(1.1, 1.0), fade=0.5, lb=True))]
+        self.t_stack_end = len(STACK) * STEP + 0.32
+        S = [(tuple(STACK), 0.0, None, "stack", {}),
+             ("hands", self.t_stack_end, None, "push", dict(z=(1.1, 1.0), lb=True))]
         t_there = self.w("there", 0, Ls[0] + 1.6) - 0.05
         S.append(("rayban", t_there, None, "card", dict(rot=-3)))
         half = (Ls[2] - Ls[1]) / 2
         S.append((tuple(MONTAGE[:4]), Ls[1], None, "grid", {}))
         S.append((tuple(MONTAGE[4:]), Ls[1] + half, None, "grid", dict(alt=True)))
-        S.append(("duality", Ls[2], None, "card", dict(rot=2.5, w=0.9)))
-        S.append(("sepia", self.w("dangerous", 2, Ls[2] + 1.3) - 0.05, None, "card", dict(rot=-2, w=0.9)))
-        S.append(("c_cheek", self.w("never", 2, Ls[3] - 1.2) - 0.05, None, "card", dict(rot=3)))
+        S.append(("ash", Ls[2], None, "card", dict(rot=2.5, w=0.9)))
+        S.append(("sanju_smoke", self.w("dangerous", 2, Ls[2] + 1.3) - 0.05, None, "card", dict(rot=-2, w=0.9)))
+        S.append(("duality", self.w("never", 2, Ls[3] - 1.2) - 0.05, None, "card", dict(rot=3, w=0.9)))
         S.append(("gym", Ls[3], None, "card", dict(rot=-2.5)))
         S.append(("prem", self.w("shirtless", 3, Ls[3] + 2.2) - 0.05, None, "push", dict(z=(1.0, 1.04))))
-        S.append(("wanted", Ls[4], None, "behind", dict(z=(1.0, 1.05), lb=True)))
+        S.append(("sanju_paisley", Ls[4], None, "card", dict(rot=-2.5, w=0.9)))
+        S.append(("wanted", self.w("They", 4, Ls[4] + 1.8) - 0.05, None, "behind", dict(z=(1.0, 1.05), lb=True)))
         S.append(("phone", Ls[5], None, "tweets", dict(z=(1.0, 1.04))))
         t6 = Ls[6] + 0.6
         S.append((("bw_sax", "c_purple", "c_lying"), t6, None, "strips", {}))
@@ -228,6 +233,8 @@ class Edit:
             if o.get("fade"):
                 ctx.set_source_rgba(0, 0, 0, 1 - e_out(prog(k, 0, o["fade"])))
                 ctx.paint()
+        elif kind == "stack":
+            self.stack(ctx, key, k)
         elif kind == "card":
             self.backdrop(ctx, key, t)
             self.print_card(ctx, key, k, u, o)
@@ -366,6 +373,53 @@ class Edit:
         ctx.paint_with_alpha(clamp(k / 0.12))
         ctx.restore()
 
+    def stack(self, ctx, keys, k):
+        """Fast-forward: prints land one on top of another; the last (hands) lands centred and blows up to full frame."""
+        self.backdrop(ctx, "hands", k)
+        rng = np.random.default_rng(11)
+        n = len(keys)
+        for i, key in enumerate(keys):
+            t_i = i * STEP
+            if k < t_i:
+                break
+            last = i == n - 1
+            dx, dy, rot = (0, 0, 0) if last else (rng.uniform(-150, 150), rng.uniform(-200, 160), rng.uniform(-13, 13))
+            land = e_out(prog(k, t_i, 0.11))
+            sc = lerp(1.55, 1.0, land)
+            grow = e_io(prog(k, n * STEP + 0.05, 0.27)) if last else 0.0
+            ph = self.ph[key]
+            maxw, maxh = W * 0.72, H * 0.5
+            fit = min(maxw / ph.w, maxh / ph.h)
+            cover = max(W / ph.w, H / ph.h)
+            s_img = lerp(fit, cover, grow) * sc
+            w, h = ph.w * s_img, ph.h * s_img
+            border = 16 * (1 - grow)
+            ctx.save()
+            ctx.translate(W / 2 + dx, H * 0.46 + dy + grow * H * 0.04)
+            ctx.rotate(math.radians(rot * (2 - land)))
+            ctx.push_group()
+            ctx.set_source_rgba(0, 0, 0, 0.35 * (1 - grow))
+            ctx.rectangle(-w / 2 - border + 10, -h / 2 - border + 22, w + 2 * border, h + 2 * border)
+            ctx.fill()
+            ctx.set_source_rgb(*CREAM)
+            ctx.rectangle(-w / 2 - border, -h / 2 - border, w + 2 * border, h + 2 * border)
+            ctx.fill()
+            ctx.rectangle(-w / 2, -h / 2, w, h)
+            ctx.clip()
+            ctx.scale(s_img, s_img)
+            ctx.set_source_surface(ph.full, -ph.w / 2, -ph.h / 2)
+            ctx.get_source().set_filter(cairo.FILTER_GOOD)
+            ctx.paint()
+            ctx.pop_group_to_source()
+            ctx.paint_with_alpha(clamp(land * 2.5))
+            ctx.restore()
+            if 0 <= k - t_i < 0.04:
+                ctx.set_source_rgba(1, 1, 1, 0.08)
+                ctx.paint()
+        # a tiny counter, like a camera roll flicking past
+        if k < n * STEP:
+            self.text(ctx, f"{min(n, int(k / STEP) + 1):02d} / {n:02d}", W - 70, 238, 22, font=MONO, a=0.6, align="r", track=3)
+
     def cell(self, ctx, key, x, y, w, h, kk, rot=0.0):
         ph = self.ph[key]
         if kk <= 0:
@@ -430,14 +484,17 @@ class Edit:
             ctx.restore()
 
     def type_layer(self, ctx, t, key, kind, k):
-        t_title_out = self.S[1][1] - 0.15
-        if t < self.S[1][1]:
-            self.text(ctx, "FORMA PRESENTS", W / 2, 300, 22, font=MONO, a=0.75 * e_out(prog(t, 0.3, 0.5)) * (1 - prog(t, t_title_out - 0.3, 0.3)), track=8)
-            self.stagger(ctx, "Salman", W / 2, 1220, 190, t, 0.55, t_out=t_title_out)
-            self.stagger(ctx, "KHAN", W / 2, 1340, 54, t, 0.95, font=SANS, italic=False, track=34, step=0.06, t_out=t_title_out)
+        t_h = self.S[1][1]
+        t_title_out = self.S[2][1] - 0.15
+        if t < t_h:
+            self.text(ctx, "FORMA PRESENTS", W / 2, 300, 22, font=MONO, a=0.75 * e_out(prog(t, 0.1, 0.3)), track=8)
+        elif t < self.S[2][1]:
+            self.text(ctx, "FORMA PRESENTS", W / 2, 300, 22, font=MONO, a=0.75 * (1 - prog(t, t_title_out - 0.3, 0.3)), track=8)
+            self.stagger(ctx, "Salman", W / 2, 1220, 190, t, t_h + 0.1, t_out=t_title_out)
+            self.stagger(ctx, "KHAN", W / 2, 1340, 54, t, t_h + 0.45, font=SANS, italic=False, track=34, step=0.06, t_out=t_title_out)
         if t >= self.t_quote and kind != "end":
             self.stagger(ctx, "mein toh aisa hi hoon.", W / 2, 1420, 76, t, self.t_quote, step=0.04)
-        if self.S[1][1] <= t < self.S[-1][1]:
+        if self.S[2][1] <= t < self.S[-1][1]:
             self.text(ctx, f"{int(t * 24):04d}", W - 70, 238, 20, font=MONO, a=0.45, align="r", track=3)
 
     def sc_end(self, ctx, k):
@@ -521,7 +578,7 @@ class Edit:
         # animated letterbox
         lb = 0.0
         if o.get("lb"):
-            lb = e_out(prog(t - t0, 0, 0.35)) * (1 - e_in(prog(t - t0, dur - 0.2, 0.2))) if key != "hands" else 1 - e_in(prog(t, 2.0, 0.3))
+            lb = e_out(prog(t - t0, 0, 0.35)) * (1 - e_in(prog(t - t0, dur - 0.2, 0.2)))
         if lb > 0:
             bh = int(170 * lb)
             f[:bh] = 0
