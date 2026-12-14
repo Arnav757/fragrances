@@ -42,6 +42,7 @@ TRACK = {"c1": [(0, .5)], "c2": [(0, .5), (1.5, .5), (5.0, .5), (6.5, .5), (8, .
 class Baba(A.Edit):
     def __init__(self, work):
         super().__init__(work)
+        self.clips["c0"] = A.Clip(work / "clips" / "c0.mp4")
         self.hits = sorted({s["t"] for s in self.S if s["tr"] in ("cut", "static")} |
                            {s["t"] + 0.15 for s in self.S if s.get("slam")})
         rng = np.random.default_rng(3)
@@ -82,7 +83,9 @@ class Baba(A.Edit):
         add(Ls[3] - 0.06, "full", "static", key="van", z=(1.0, 1.1), mono=True, pause=True, ch=("03", "PAUSE"), date="1993")
         add(self.w("whole", 3, Le[3] - 1.3) - 0.3, "tvwall", "cut", key="van", mono=True, pause=True, date="1993")
         # CH 04 — play
-        add(Ls[4] - 0.06, "full", "rewind", key="namaste", z=(1.02, 1.1), ch=("04", "PLAY"), play=True, date="1995")
+        add(Ls[4] - 0.06, "clip", "rewind", clip="c0", src=4.3, rate=0.8, ch=("04", "PLAY"), play=True, date="2016", credit=True)
+        add(self.w("Hands", 4, Ls[4] + 1.3) - 0.06, "full", "cut", key="namaste", z=(1.02, 1.1), date="1995")
+        add(self.w("head", 4, Ls[4] + 2.2) - 0.06, "clip", "track", clip="c0", src=8.2, rate=0.8, date="2016", credit=True)
         add(self.w("waving", 4, Le[4] - 1.4) - 0.06, "full", "cut", key="wave", z=(1.0, 1.08), date="2016")
         # Vaastav
         add(Ls[5] - 0.06, "clip", "static", clip="c1", src=7.2, rate=0.7, osd="VAASTAV · 1999", date="1999")
@@ -406,6 +409,8 @@ class Baba(A.Edit):
         self.osd(ctx, f"{int(tc // 60):01d}:{int(tc % 60):02d}:{int((tc * 30) % 30):02d}", W - 70, 280, 50, WHITE, 0.85, align="r")
         if s.get("date"):
             self.osd(ctx, f"{s['date']}", 70, 280, 50, CYAN, 0.9)
+        if s.get("credit"):
+            self.osd(ctx, "FOOTAGE: WILDFILMSINDIA", 70, 1440, 40, WHITE, 0.8)
         if s.get("osd"):
             self.osd(ctx, s["osd"], W / 2, 470, 72, WHITE, e_out(prog(k, 0.1, 0.25)), align="c")
         if s.get("ch"):
