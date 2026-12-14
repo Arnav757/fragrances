@@ -35,7 +35,7 @@ BLACK = (0, 0, 0)
 OSD, TITLE, CAP = "VT323", "Bungee", "Barlow Condensed"
 LEAD = 2.6
 A.LEAD = LEAD
-FLICK = ["steps", "news", "gym_bot", "namaste", "wave", "vest", "laale", "godfather"]
+FLICK = ["godfather", "steps", "news", "gym_bot", "namaste", "vest", "laale", "wave"]
 TRACK = {"c1": [(0, .5)], "c2": [(0, .5), (1.5, .5), (5.0, .5), (6.5, .5), (8, .45), (9, .55), (10, .6), (11, .47), (12, .5), (13, .55)]}
 
 
@@ -64,15 +64,15 @@ class Baba(A.Edit):
 
         add(0.0, "opener")
         add(Ls[0] - 0.06, "full", "static", key="laale", z=(1.0, 1.08), date="2025")
-        add(self.w("before", 0, Ls[0] + 1.6, n=2) - 0.06, "full", "rewind", key="godfather", z=(1.06, 1.0), date="1993")
+        add(self.w("before", 0, Ls[0] + 1.6, n=2) - 0.06, "full", "rewind", key="godfather", z=(1.38, 1.28), date="1993")
         add(self.w("Baba", 0, Ls[0] + 3.0) - 0.06, "clip", "cut", clip="c1", src=2.6, rate=0.8, slam="BABA", date="1999")
         add(self.w("original", 0, Le[0] - 1.4) - 0.06, "clip", "track", clip="c2", src=1.6, rate=0.75, lb=True, date="1999")
         # CH 01 — the look
         add(Ls[1] - 0.06, "eyes", "static", key="godfather", ch=("01", "THE LOOK"), date="1993")
         add(self.w("cigarette", 1, Ls[1] + 2.4) - 0.3, "full", "cut", key="news", z=(1.0, 1.06), date="1994",
             tags=[("cigarette", "CIGARETTE", (0.33, 0.27)), ("Yamaha.", "YAMAHA RX100", (0.68, 0.46))])
-        add(self.w("never", 1, Le[1] - 2.3) - 0.06, "clip", "track", clip="c2", src=5.0, rate=0.8, date="1999")
-        add(self.w("himself.", 1, Le[1] - 0.6) - 0.5, "clip", "cut", clip="c1", src=1.5, rate=0.8, date="1999")
+        add(self.w("never", 1, Le[1] - 2.3) - 0.06, "clip", "track", clip="c2", src=6.8, rate=0.8, date="1999")
+        add(self.w("himself.", 1, Le[1] - 0.6) - 0.5, "clip", "cut", clip="c1", src=3.0, rate=0.8, date="1999")
         # CH 02 — the body
         add(Ls[2] - 0.06, "full", "static", key="steps", z=(1.04, 1.12), ch=("02", "THE BODY"), date="1992")
         add(self.w("built", 2, Ls[2] + 1.4) - 0.06, "full", "cut", key="gym_bot", z=(1.0, 1.1), reps=True, date="1991")
@@ -86,8 +86,8 @@ class Baba(A.Edit):
         add(self.w("waving", 4, Le[4] - 1.4) - 0.06, "full", "cut", key="wave", z=(1.0, 1.08), date="2016")
         # Vaastav
         add(Ls[5] - 0.06, "clip", "static", clip="c1", src=7.2, rate=0.7, osd="VAASTAV · 1999", date="1999")
-        add(self.w("walked", 5, Ls[5] + 1.0) - 0.06, "clip", "cut", clip="c1", src=11.9, rate=0.8, date="1999")
-        add(self.w("white,", 5, Ls[5] + 2.0) - 0.06, "clip", "cut", clip="c1", src=1.2, rate=0.8, date="1999")
+        add(self.w("walked", 5, Ls[5] + 1.0) - 0.06, "clip", "cut", clip="c1", src=12.3, rate=0.6, date="1999")
+        add(self.w("white,", 5, Ls[5] + 2.0) - 0.06, "clip", "cut", clip="c1", src=1.9, rate=0.8, date="1999")
         add(self.w("screen", 5, Le[5] - 1.2) - 0.06, "clip", "track", clip="c2", src=11.0, rate=0.8, lb=True, date="1999")
         # CH 05 — today
         add(Ls[6] - 0.06, "full", "static", key="vest", z=(1.0, 1.05), ch=("05", "TODAY"), date="2016",
@@ -216,7 +216,7 @@ class Baba(A.Edit):
         n = min(12, int(k / 0.22) + 1)
         a = e_out(prog(k, 0, 0.2))
         self.osd(ctx, "REPS", 70, 1360, 60, CYAN, a)
-        self.text(ctx, f"{n:02d}", 70, 1500, 170, TITLE, WHITE, a)
+        self.text(ctx, f"{n:02d}", 70, 1500, 170, TITLE, WHITE, a, align="l")
         for j in range(12):
             ctx.rectangle(70 + j * 34, 1540, 24, 34)
             ctx.set_source_rgba(*(TILAK if j < n else WHITE), (1.0 if j < n else 0.3) * a)
@@ -244,7 +244,7 @@ class Baba(A.Edit):
             ctx.paint()
             ctx.restore()
         a = e_out(prog(k, 0.25, 0.2))
-        self.rgb_title(ctx, "IRON", W / 2, hh - 40, 150, a)
+        self.rgb_title(ctx, "IRON", W / 2, hh - 60, 150, a)
         self.rgb_title(ctx, "+ SWEAT", W / 2, H - 120, 150, e_out(prog(k, 0.55, 0.2)))
 
     def tvwall(self, ctx, s, k, u):
@@ -289,7 +289,7 @@ class Baba(A.Edit):
         if k < 0.75:
             ctx.set_source_rgb(*BLUE)
             ctx.paint()
-            self.osd(ctx, "PLAY ▶", 80, 200, 90, WHITE, 1.0 if int(k * 6) % 2 == 0 or k > 0.35 else 0.0)
+            self.osd(ctx, "PLAY >", 80, 200, 90, WHITE, 1.0 if int(k * 6) % 2 == 0 or k > 0.35 else 0.0)
             self.osd(ctx, "SP", W - 80, 200, 90, WHITE, align="r")
             self.osd(ctx, "TAPE 1 / FORMA", W / 2, H / 2 + 20, 70, WHITE, e_out(prog(k, 0.1, 0.2)), align="c")
             return
@@ -304,12 +304,12 @@ class Baba(A.Edit):
             a = e_out(prog(kk, step * (len(FLICK) - 1) + 0.15, 0.2))
             sz = self.fit(ctx, "BABA", TITLE, 330, W - 100)
             self.rgb_title(ctx, "BABA", W / 2, 1500, sz * lerp(1.25, 1.0, a), a, split=lerp(30, 9, a))
-            self.osd(ctx, "SANJAY DUTT  ·  1981 → NOW", W / 2, 1590, 54, WHITE, a, align="c")
+            self.osd(ctx, "SANJAY DUTT  ·  1981 - NOW", W / 2, 1590, 54, WHITE, a, align="c")
 
     def end(self, ctx, k):
         ctx.set_source_rgb(*BLUE)
         ctx.paint()
-        self.osd(ctx, "■ STOP", 80, 200, 90, WHITE)
+        self.osd(ctx, "STOP", 80, 200, 90, WHITE)
         a = e_out(prog(k, 0.1, 0.3))
         sz = self.fit(ctx, "SANJAY DUTT", TITLE, 160, W - 100)
         self.rgb_title(ctx, "SANJAY DUTT", W / 2, 860, sz, a, split=lerp(20, 6, a))
@@ -363,7 +363,7 @@ class Baba(A.Edit):
                     ctx.translate(off, -((u * 2.3) % 1.0) * H * 0.12)
                     self.draw_shot(ctx, src, t)
                     ctx.restore()
-                self.osd(ctx, "◀◀ REW", 80, 320, 80, WHITE)
+                self.osd(ctx, "<< REW", 80, 320, 80, WHITE)
             else:   # tracking band sweeps up and reveals the new shot
                 self.draw_shot(ctx, i - 1, t)
                 y = lerp(H, -120, e_io(u))
@@ -393,13 +393,13 @@ class Baba(A.Edit):
             ctx.fill()
         # OSD chrome
         if s.get("pause"):
-            label = "PAUSE ‖" if int(t * 2) % 2 == 0 else ""
+            label = "PAUSE ||" if int(t * 2) % 2 == 0 else ""
         elif s.get("play") and k < 1.2:
-            label = "PLAY ▶"
+            label = "PLAY >"
             if k < 0.5:
-                self.rgb_title(ctx, "PLAY ▶", W / 2, H / 2 + 60, 200, 1 - prog(k, 0.3, 0.2), split=10)
+                self.rgb_title(ctx, "PLAY >", W / 2, H / 2 + 60, 200, 1 - prog(k, 0.3, 0.2), split=10)
         else:
-            label = "PLAY ▶"
+            label = "PLAY >"
         self.osd(ctx, label, 70, 210, 62)
         self.osd(ctx, "SP", W - 70, 210, 62, align="r")
         tc = t
@@ -416,7 +416,7 @@ class Baba(A.Edit):
                 ctx.rectangle(60, 340, 520, 150)
                 ctx.fill()
                 self.osd(ctx, f"CH {num}", 90, 400, 56, CYAN, a)
-                self.text(ctx, title, 90, 470, 62, TITLE, WHITE, a)
+                self.text(ctx, title, 90, 470, 62, TITLE, WHITE, a, align="l")
         if s.get("slam"):
             a = e_out(prog(k, 0.15, 0.1))
             if a > 0:
@@ -434,6 +434,8 @@ class Baba(A.Edit):
         for c in self.chunks:
             if c[0]["s"] - 0.05 <= t < c[-1]["n"]:
                 cur = c
+        if s["kind"] == "split":
+            return
         if not cur or (s.get("slam") and any(w_["w"].strip(".,").lower() == "baba" for w_ in cur)):
             return
         y = 1600
