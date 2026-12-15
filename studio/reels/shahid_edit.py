@@ -37,7 +37,8 @@ HEAD, SER, META = "Archivo Black", "Instrument Serif", "DM Mono"
 LEAD = 2.4
 A.LEAD = LEAD
 LOCK = ["young", "jwm", "award", "snow", "gunfinger", "scream", "stage", "smoke", "shades", "drink", "specs", "redtint"]
-MORPH = ["young", "jwm", "award", "holi", "snow", "gunfinger", "scream", "stage", "smoke", "drink", "bluegl", "shades", "bike", "specs"]
+MORPH = ["young", "jwm", "award", "specs", "snow", "gunfinger", "scream", "stage", "smoke", "drink", "bluegl", "shades", "bike", "holi"]
+YEARS = ["2003", "2007", "2008", "2009", "2014", "2014", "2016", "2016", "2019", "2019", "2019", "2019", "2019", "NOW"]
 WALL = ["young", "jwm", "award", "burj", "specs", "holi", "snow", "gunfinger", "scream",
         "stage", "back", "smoke", "drink", "bluegl", "shades", "redtint", "bike", "kposter"]
 FACE_FIX = {}  # filled from faces.json; manual extras below
@@ -95,8 +96,8 @@ class Edit(A.Edit):
         add(w("glasses", 4, Ls[4] + 2.3) - 0.06, "full", "match", key="shades", z=(1.0, 1.08), grade="rage",
             tags=[("THE GLASSES", 0.62, 0.42, 1)])
         add(w("bike", 4, Ls[4] + 3.0) - 0.06, "full", "cut", key="bike", z=(1.0, 1.06), grade="rage")
-        add(w("Love", 4, Le[4] - 1.6) - 0.06, "clip", "shutter", clip="c4", src=7.2, rate=0.8, grade="rage")
-        add(w("rage", 4, Le[4] - 0.4) - 0.05, "clip", "flash", clip="c4", src=12.55, rate=0.9, grade="rage", slam="RAGE.")
+        add(w("Love", 4, Le[4] - 1.6) - 0.06, "clip", "shutter", clip="c4", src=7.2, rate=0.8, grade="rage", fit=0.62)
+        add(w("rage", 4, Le[4] - 0.4) - 0.05, "clip", "flash", clip="c4", src=12.55, rate=0.9, grade="rage", slam="RAGE.", fit=0.7)
         # off screen
         add(Ls[5] - 0.06, "full", "shutter", key="specs", z=(1.0, 1.08), grade="clean", offscreen=True)
         add(w("Slick", 5, Ls[5] + 1.0) - 0.06, "full", "match", key="specs", z=(1.3, 1.38), grade="clean",
@@ -161,6 +162,19 @@ class Edit(A.Edit):
         cx = min(max(cx, W / 2 / s), ph.w - W / 2 / s)
         cy = min(max(cy, H / 2 / s), ph.h - H / 2 / s)
         return cx, cy, s
+
+    def paint_locked(self, ctx, key, fwt, alpha=1.0, fx_t=W / 2, fy_t=820):
+        """Exact face lock: same face size and spot for every photo; blurred copy fills any gap."""
+        ph = self.ph[key]
+        fx, fy, fw = self.face(key)
+        paint_cam(ctx, ph.bg, ph.w, ph.h, *self.cam(key, 1.08), alpha=alpha)
+        s = fwt / fw
+        cx, cy = fx - (fx_t - W / 2) / s, fy - (fy_t - H / 2) / s
+        x0, y0 = W / 2 - cx * s, H / 2 - cy * s
+        ctx.set_source_rgba(*BONE, 0.9 * alpha)
+        ctx.rectangle(x0 - 8, y0 - 8, ph.w * s + 16, ph.h * s + 16)
+        ctx.fill()
+        paint_cam(ctx, ph.full, ph.w, ph.h, cx, cy, s, alpha=alpha)
 
     def paint(self, ctx, key, c, alpha=1.0):
         ph = self.ph[key]
@@ -247,6 +261,32 @@ class Edit(A.Edit):
         elif kind == "clip":
             f, src = self.clip_frame(s, k)
             fh, fw = f.shape[:2]
+            if s.get("fit"):
+                small = cv2.resize(f, (fw // 8, fh // 8), interpolation=cv2.INTER_AREA)
+                bgi = cv2.GaussianBlur(small, (0, 0), 5)
+                bh = H
+                bw = int(fw * bh / fh)
+                bx = int(min(max(A.interp(A.TRACK[s["clip"]], src) * bw - W / 2, 0), bw - W))
+                bgi = cv2.resize(bgi, (bw, bh))[:, bx:bx + W]
+                bgi = (bgi * 0.55).astype(np.uint8)
+                sc = s["fit"] * H / fh * (1 + 0.04 * u)
+                nw, nh = int(fw * sc), int(fh * sc)
+                fr = cv2.resize(f, (nw, nh), interpolation=cv2.INTER_AREA)
+                cx = A.interp(A.TRACK[s["clip"]], src) * nw
+                x0 = int(min(max(cx - W / 2, 0), nw - W))
+                y0 = (H - nh) // 2 - 60
+                canvas = bgi.copy()
+                canvas[y0:y0 + nh] = fr[:, x0:x0 + W]
+                surf = base.to_surface(cv2.cvtColor(np.ascontiguousarray(canvas), cv2.COLOR_BGR2BGRA))
+                ctx.set_source_surface(surf, 0, 0)
+                ctx.paint()
+                ctx.set_source_rgba(*BONE, 0.9)
+                ctx.rectangle(0, y0 - 3, W, 3)
+                ctx.rectangle(0, y0 + nh, W, 3)
+                ctx.fill()
+                if s.get("quote"):
+                    self.quote(ctx, k)
+                return
             z = 1.05 + 0.05 * u
             cw, ch = W / z, H / z
             cx = A.interp(A.TRACK[s["clip"]], src) * fw
@@ -311,8 +351,7 @@ class Edit(A.Edit):
         idx = max(j for j in range(n) if k >= times[j]) if k >= 0 else 0
         idx = min(idx, n - 1)
         key = LOCK[idx]
-        c = self.lock_cam(key, 430 + 40 * clamp(k / 6))
-        self.paint(ctx, key, c, alpha=e_out(prog(k, 0, 0.25)))
+        self.paint_locked(ctx, key, 560 + 40 * clamp(k / 6), alpha=e_out(prog(k, 0, 0.25)))
         r = 300
         self.reticle(ctx, W / 2, 820, r, e_out(prog(k, 0.3, 0.3)), f"MATCH  {idx + 1:02d}/{n:02d}")
         self.say(ctx, "FORMA  —  CASTING FILE  —  S. KAPOOR", W / 2, 150, 26, META, BONE, 0.85, track=3)
@@ -405,14 +444,14 @@ class Edit(A.Edit):
         step = d / n
         j = min(int(k / step), n - 1)
         f = clamp((k - j * step) / (step * 0.45))
-        fwt = 470
+        fwt = 560
         if j > 0 and f < 1:
-            self.paint(ctx, MORPH[j - 1], self.lock_cam(MORPH[j - 1], fwt))
-            self.paint(ctx, MORPH[j], self.lock_cam(MORPH[j], fwt), alpha=e_io(f))
+            self.paint_locked(ctx, MORPH[j - 1], fwt)
+            self.paint_locked(ctx, MORPH[j], fwt, alpha=e_io(f))
         else:
-            self.paint(ctx, MORPH[j], self.lock_cam(MORPH[j], fwt))
+            self.paint_locked(ctx, MORPH[j], fwt)
         self.reticle(ctx, W / 2, 820, 320, 0.9)
-        yr = int(lerp(2003, 2025, clamp(k / (d * 0.92))))
+        yr = YEARS[j]
         ctx.set_source_rgba(0, 0, 0, 0.45)
         ctx.rectangle(0, 1180, W, 300)
         ctx.fill()
@@ -455,7 +494,7 @@ class Edit(A.Edit):
     def end(self, ctx, k):
         ctx.set_source_rgb(*BONE)
         ctx.paint()
-        ph = self.ph["redtint"]
+        ph = self.ph["holi"]
         a = e_out(prog(k, 0.0, 0.4))
         # tall framed portrait
         fw_, fh_ = 640, 860
@@ -463,12 +502,12 @@ class Edit(A.Edit):
         ctx.save()
         ctx.rectangle(x, y, fw_, fh_)
         ctx.clip()
-        fx, fy, fwf = self.face("redtint")
+        fx, fy, fwf = self.face("holi")
         s = max(fw_ / ph.w, fh_ / ph.h) * lerp(1.15, 1.08, clamp(k / 3))
         ctx.translate(x + fw_ / 2, y + fh_ / 2)
         ctx.scale(s, s)
-        ctx.translate(-ph.w / 2, -min(max(fy + 0.15 * fh_ / s, fh_ / 2 / s), ph.h - fh_ / 2 / s))
-        ctx.set_source_surface(ph.grey, 0, 0)
+        ctx.translate(-min(max(fx, fw_ / 2 / s), ph.w - fw_ / 2 / s), -min(max(fy + 0.12 * fh_ / s, fh_ / 2 / s), ph.h - fh_ / 2 / s))
+        ctx.set_source_surface(ph.full, 0, 0)
         ctx.get_source().set_filter(cairo.FILTER_GOOD)
         ctx.paint_with_alpha(a)
         ctx.restore()
