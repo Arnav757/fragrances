@@ -240,10 +240,28 @@ class Reel(rz.Reel):
         s, c = self.ctx()
         z = min(1, wmax / self.width(c, txt, size, FAT).x_advance)
         sz = size * z
-        x = W / 2 - self.width(c, txt, sz, FAT).x_advance / 2
+        x0 = x = W / 2 - self.width(c, txt, sz, FAT).x_advance / 2
         cap = self.width(c, "H", sz, FAT).height
         for i, ch in enumerate(txt):
             adv = self.width(c, ch, sz, FAT).x_advance
+            p = back(prog(k, 0.028 * i, 0.26))
+            if prog(k, 0.028 * i, 0.26) > 0:
+                yy = y + cap / 2 - (1 - p) * 170 + 5 * math.sin(k * 5 + i * 0.7)
+                c.save()
+                c.translate(x + adv / 2, yy)
+                c.rotate((1 - p) * 0.5 * (1 if i % 2 else -1))
+                c.set_source_rgb(*(INK if col == CREAM else CREAM))
+                c.set_line_width(22)
+                c.set_line_join(cairo.LINE_JOIN_ROUND)
+                c.move_to(-adv / 2 + 4, 5)
+                c.text_path(ch)
+                c.stroke()
+                c.restore()
+            x += adv
+        for i, ch in enumerate(txt):
+            adv = self.width(c, ch, sz, FAT).x_advance
+            if i == 0:
+                x = x0
             p = back(prog(k, 0.028 * i, 0.26))
             if prog(k, 0.028 * i, 0.26) > 0:
                 yy = y + cap / 2 - (1 - p) * 170 + 5 * math.sin(k * 5 + i * 0.7)
@@ -275,7 +293,7 @@ class Reel(rz.Reel):
     def stripes(self, fr, sl, k, t, y0=1165):
         """Four wavy stripes rise and settle under the photo; below them is flat sleeve colour."""
         bg, st, _ = SLEEVES[sl]
-        rise = (1 - eo(prog(k, 0, 0.42))) * 500
+        rise = (1 - eo(prog(k, 0, 0.42))) * 200
         a = max(0, int(y0 - 70))
         d = self.yy[a:] - (y0 + rise + 34 * np.sin(self.xx[a:] / 165 + t * 1.5 + sl))
         out = fr[a:]
@@ -297,11 +315,11 @@ class Reel(rz.Reel):
         return 1 - (1 - np.clip(fr, 0, 1)) * (1 - np.clip(g, 0, 1))
 
     def sleeve(self, k, t, o):
-        im = self.crop(o["key"], 1188, 1340, o["fw"] * 1.1, o["y"] * 1.1)
+        im = self.crop(o["key"], 1188, 1500, o["fw"] * 1.1, o["y"] * 1.1)
         z = (1.0 + 0.030 * k + 0.10 * (1 - eo(prog(k, 0, 0.35)))) / 1.1
         A = np.float32([[z, 0, W / 2 - 594 * z], [0, z, o["y"] - o["y"] * 1.1 * z]])
         fr = np.zeros((H, W, 3), np.float32)
-        fr[:1340] = cv2.warpAffine(im, A, (W, 1340), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        fr[:1500] = cv2.warpAffine(im, A, (W, 1500), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
         fr = self.stripes(fr, o["sl"], k, t)
         col = SLEEVES[o["sl"]][2]
         fr = self.fat(fr, o["word"], t - o["at"] - LEAD, 1410, col, INK if col != INK else CREAM)
@@ -354,12 +372,12 @@ class Reel(rz.Reel):
         g = self.tape("A", t * (1 + 5 * dive), "Ranbir", prog(v, 0.15, 0.9), 0.15 + 0.02 * k)
         jolt = 14 * math.exp(-9 * max(0, k - 0.30)) * math.sin(k * 60)
         man = self.sticker("31", 1000)
-        fr = self.place(fr, man, 540, 640 + (1 - eo(prog(k, 0, 0.3))) * 260 + 900 * dive, 1 + 0.02 * k, 1.5 * math.sin(k * 4))
+        fr = self.place(fr, man, 540, 640 + (1 - eo(prog(k, 0, 0.3))) * 260 + 200 * dive, 1 + 0.02 * k, 1.5 * math.sin(k * 4), 1 - min(1, 4 * dive))
         z = 0.98 * lerp(1.0, 9.5, dive ** 2.2) * lerp(1.7, 1.0, hit) * (1 + 0.015 * k)
         oy = (640 / 2 - 336) * z                               # keep the window centred while diving
         fr = self.place(fr, g, 540, 1015 - 215 * dive + oy * dive + jolt, z, lerp(-16, -4, hit) * (1 - dive))
         if v < 1.72:
-            fr = self.fat(fr, "HIT", v - 0.58, 1440, RUST, INK, size=250)
+            fr = self.fat(fr, "HIT", v - 0.58, 1420, RUST, INK, size=250)
         q = prog(v, 2.35, 0.33)
         if q > 0:
             kk = v - 2.35
@@ -527,6 +545,8 @@ class Reel(rz.Reel):
         fr = self.shadow(self.warp(b, 1.0 + 0.028 * k + hit, cy=o["y"]))
         if o["key"] == "17":                                   # stage lamp breathing over the guitar
             fr = fr * 1.35 + self.lamp(W * 0.55, 200, 620) * bgr(hexc("7A3A12")) * (0.35 + 0.1 * math.sin(t * 5))
+        if o["key"] == "19":
+            fr = fr * 1.7
         if "waves" in o and v > o["waves"]:
             q = v - o["waves"]
             s, c = self.ctx()
@@ -551,7 +571,7 @@ class Reel(rz.Reel):
         ys = np.linspace(0, H, 15)
         xs = 540 + np.where(np.arange(15) % 2, 1, -1) * r.uniform(30, 120, 15) + (ys - 960) * 0.10
         line = np.interp(np.arange(H), ys, xs)[:, None]
-        d = 34 * eo(prog(k, 0, 0.25)) + 16 * k
+        d = 11 * eo(prog(k, 0, 0.25)) + 8 * k
         L = cv2.warpAffine(fr, np.float32([[1, 0, -d], [0, 1, 10]]), (W, H), borderMode=cv2.BORDER_REPLICATE)
         R = cv2.warpAffine(fr, np.float32([[1, 0, d], [0, 1, -10]]), (W, H), borderMode=cv2.BORDER_REPLICATE)
         lm = np.clip(line - d - self.xx, 0, 1)[..., None]
@@ -578,7 +598,7 @@ class Reel(rz.Reel):
             if b > a:
                 fr[a:b, x - 168:x + 168] = pane[a - y:b - y]
         fr = self.shadow(fr, 0.7)
-        return self.serif(fr, "aaina", t - 29.56 - LEAD, 1400, CREAM)
+        return self.serif(fr, "aaina", t - 29.56 - LEAD, 1345, CREAM)
 
     def two(self, k, t, o):
         """One face, cut down the middle: the man at the desk and the man inside."""
@@ -626,7 +646,7 @@ class Reel(rz.Reel):
         beat = sum(math.exp(-9 * (felt - b)) for b in (0.02, 0.24, 0.80) if felt >= b)
         fr = self.warp(self.layers("33", 470, 560, 660)[0], 1.0 + 0.03 * felt + 0.05 * beat, cy=660)
         fr = self.shadow(fr, 0.55) + 0.20 * beat * np.clip(self.edge, 0, 1) * bgr(RUST)
-        return self.leak(self.serif(fr, "mehsoos", v - 40.86, 1330, CREAM, size=420), felt, t)
+        return self.leak(self.serif(fr, "mehsoos", v - 40.86, 1330, CREAM, size=340), felt, t)
 
     def finale(self, k, t, o):
         """Every print orbits the tape; his name is on the label, then ours."""
@@ -655,6 +675,15 @@ class Reel(rz.Reel):
         return self.fat(fr, "a FORMA edit", q - 0.2, 1330, RUST, INK, wmax=860, size=170)
 
     # ---------------------------------------------------------------- player bar and captions
+    def make_chunks(self):
+        out, cur = [], []
+        for w in self.words:
+            cur.append(w)
+            if len(cur) >= 4 or w["word"][-1] in ".,?!":
+                out.append(cur)
+                cur = []
+        return out + ([cur] if cur else [])
+
     def meter(self, fr, t):
         """Now-playing strip: side, track, tape counter and level bars."""
         v = t - LEAD
