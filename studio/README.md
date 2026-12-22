@@ -28,7 +28,7 @@ if missing.
 
 | Tool | Role | Notes |
 |---|---|---|
-| MediaPipe Face Mesh 0.10.14 + canonical face model | 468 face points per frame (478 with irises), plus the canonical model's UV map, so scans and overlays sit on the real face | Needs Python 3.11 |
+| MediaPipe Face Mesh 0.10.21 + canonical face model | 468 face points per frame (478 with irises), plus the canonical model's UV map, so scans and overlays sit on the real face | Needs Python 3.11 |
 | Chatterbox TTS | Natural narration | Pulls in PyTorch 2.6. About 80 s per sentence on a 4-core Linux CPU; much faster on Apple Silicon (MPS) |
 | Kokoro (kokoro-onnx 0.3.3) | Fast backup voice | Uses the **v0.19** model files: kokoro-onnx 0.4+ (v1.0 voices) needs NumPy 2, which breaks MediaPipe and Chatterbox |
 | faster-whisper (small.en) | Word timestamps, so each animation and caption lands on the spoken word | `STUDIO_WHISPER=medium.en` for more accuracy |
