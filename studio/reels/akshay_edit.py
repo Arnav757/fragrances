@@ -781,7 +781,7 @@ def main():
     d = int(LEAD * 1000)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-i", str(out / "list.txt"), "-i", str(a.work / "voice/narration.wav"),
                     "-filter_complex", f"[1:a]adelay={d}|{d},highpass=f=75,equalizer=f=3200:t=q:w=1.1:g=2,deesser=i=0.35,"
-                    "acompressor=threshold=-21dB:ratio=3:attack=6:release=90:makeup=2,apad,loudnorm=I=-14:TP=-1.5:LRA=9,"
+                    "acompressor=threshold=-21dB:ratio=3:attack=6:release=90:makeup=2,apad,loudnorm=I=-14:TP=-1.5:LRA=9,volume=1.4dB,"
                     "aresample=48000,aformat=channel_layouts=stereo[a]", "-map", "0:v", "-map", "[a]", "-t", f"{N / FPS:.3f}",
                     "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-maxrate", "14M", "-bufsize", "28M", "-profile:v", "high",
                     "-level", "4.2", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart",
