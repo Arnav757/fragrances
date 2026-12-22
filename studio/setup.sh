@@ -63,7 +63,8 @@ for p in "playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf" "playfairdisplay/Playfa
          "shrikhand/Shrikhand-Regular.ttf" "archivoblack/ArchivoBlack-Regular.ttf" "abrilfatface/AbrilFatface-Regular.ttf" "bungee/Bungee-Regular.ttf" \
          "titanone/TitanOne-Regular.ttf" "delagothicone/DelaGothicOne-Regular.ttf" "righteous/Righteous-Regular.ttf" "../apache/ultra/Ultra-Regular.ttf" \
          "../apache/specialelite/SpecialElite-Regular.ttf" "../apache/permanentmarker/PermanentMarker-Regular.ttf" \
-         "bagelfatone/BagelFatOne-Regular.ttf" "instrumentserif/InstrumentSerif-Italic.ttf" "spacemono/SpaceMono-Bold.ttf" "caveatbrush/CaveatBrush-Regular.ttf" "poppins/Poppins-SemiBold.ttf"; do
+         "bagelfatone/BagelFatOne-Regular.ttf" "instrumentserif/InstrumentSerif-Italic.ttf" "spacemono/SpaceMono-Bold.ttf" "caveatbrush/CaveatBrush-Regular.ttf" "poppins/Poppins-SemiBold.ttf" \
+         "limelight/Limelight-Regular.ttf" "yesevaone/YesevaOne-Regular.ttf"; do
   n="$(basename "$p" | sed 's/%5B/[/; s/%5D/]/')"
   [[ -f "$FONT_DIR/$n" ]] || curl -sfL "$B/$p" -o "$FONT_DIR/$n"
 done
