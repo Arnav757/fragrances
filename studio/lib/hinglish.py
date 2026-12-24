@@ -1,6 +1,6 @@
 """Assemble a Hinglish narration and time every word to a romanised script (for captions).
 
-    python studio/lib/hinglish.py voice_dir roman.txt [--gap 0.35]
+    python studio/lib/hinglish.py voice_dir roman.txt [--gap 0.35] [--pause 0.4]
 
 voice_dir holds r1.mp3, r2.mp3 ... (one per line). Writes narration.wav, lines.json and words.json.
 Uses torchaudio's MMS_FA aligner, which works on romanised text, so Hindi and English mix freely.
@@ -20,6 +20,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("vd", type=Path)
 ap.add_argument("roman", type=Path)
 ap.add_argument("--gap", type=float, default=0.35)
+ap.add_argument("--pause", type=float, default=0, help="shorten silences inside a line to at most this many seconds")
 a = ap.parse_args()
 SR = 44100
 torch.set_num_threads(2)
@@ -33,6 +34,18 @@ for i, text in enumerate([x.strip() for x in a.roman.read_text().splitlines() if
     env = np.convolve(np.abs(x), np.ones(441) / 441, "same")
     on = np.where(env > 0.012)[0]
     x = x[max(on[0] - 1300, 0): on[-1] + 4400]
+    if a.pause:
+        quiet = np.convolve(np.abs(x), np.ones(881) / 881, "same") < 0.010
+        edge = np.flatnonzero(np.diff(np.r_[0, quiet.astype(np.int8), 0]))
+        cap, fade, y, prev = int(a.pause * SR), np.linspace(1, 0, 600), [], 0
+        for b, e in zip(edge[::2], edge[1::2]):
+            if e - b > cap and b and e < len(x):              # keep both ends of the silence, cross-fade over the cut
+                h = cap // 2
+                l, r = x[prev:b + h].copy(), x[e - h:]
+                l[-600:] = l[-600:] * fade + r[:600] * fade[::-1]
+                y.append(l)
+                prev = e - h + 600
+        x = np.concatenate(y + [x[prev:]]).astype(np.float32)
     n = min(400, len(x))
     x[:n] *= np.linspace(0, 1, n)
     x[-n:] *= np.linspace(1, 0, n)
