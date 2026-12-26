@@ -99,3 +99,6 @@ done
 # type for reels/stay_film.py: a grotesk for what the narrator says, a one-stroke hand (real pen paths) for what is written on the glass
 STAY="$HOME/.local/share/fonts/stay"; mkdir -p "$STAY"
 get "$G/familjengrotesk/FamiljenGrotesk%5Bwght%5D.ttf" "$STAY/familjen.ttf"; get "https://gitlab.com/oskay/svg-fonts/-/raw/master/fonts/EMS/EMSCasualHand.svg" "$STAY/EMSCasualHand.svg"
+# type for reels/andar_film.py: a very tall caps for what he says, an old-style italic for what is sung
+ANDAR="$HOME/.local/share/fonts/andar"; mkdir -p "$ANDAR"
+get "$G/sixcaps/SixCaps.ttf" "$ANDAR/sixcaps.ttf"; get "$G/cormorant/Cormorant-Italic%5Bwght%5D.ttf" "$ANDAR/cormorant-i.ttf"
