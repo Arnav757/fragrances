@@ -1,0 +1,139 @@
+# Taste
+
+What the owner likes, so every new reel starts from it. Read this before planning a reel, and update it after every reference or piece of feedback.
+Study references for technique (pacing, cuts, type, colour, sound). Never copy a reel's footage or design outright.
+
+## Standing rules (said by the owner)
+- Voiceover in plain, natural English, no Indian accent (see Voice). No music in the file: a song is added in Instagram.
+- Photos not too zoomed in. Never cover the face with text or graphics.
+- Must not look templated or AI-made. New fonts, colours and concept for every reel.
+- Lots of top-tier animation, high image quality, strong hook in the first seconds.
+- End on the FORMA logo animation. Deliver with a caption and a song suggestion.
+- Openings liked: photos fast-forwarding one on top of another and landing on a hero shot.
+- Described as wanted: classy, sexy, cool, beautiful, "absolutely insane".
+- Real film footage, not only photos: asked "arent you adding the videos" about the photo version of I'm Fine, then sent recordings. The owner screen-records scenes and we cut them in; we never pull clips ourselves.
+
+## Disliked
+- "Very boring" pacing; over-zoomed photos; a crown graphic that hid the face; facts that do not match the photo.
+
+## References
+One entry per reel, newest first:
+<!-- entry shape
+### NN. Short name (date, source)
+- Owner's words: what they liked
+- Hook (first 2 s):
+- Pace: length, cuts per 10 s, where it slows down
+- Transitions and motion:
+- Type and captions:
+- Colour and texture:
+- Sound: voice, beat sync, effects
+- Take from it:
+-->
+Batch 1 (26 Dec 2026, four screen recordings, seven reels). The owner gave no notes on what they liked, so "Take from it" is our reading, not theirs. Partial views: some were scrolled past or played at 2x.
+
+### 01. theabsolutefreak: Rockstar, "Jo Bhi Main" (886K likes)
+- Hook: kaleidoscope pattern built from the footage itself, one word on it.
+- Pace: 41 s seen, unhurried; shots of 2 to 6 s, each with its own treatment.
+- Type: Hindi lyric in Devanagari. Words cut out as windows onto the film (black, then inverted to white); a huge glowing word; condensed caps standing BEHIND him; letters filled with footage.
+- Colour: a new palette per lyric line: natural, purple/green duotone, amber poster, red infrared, silver black and white, faded grey-green, near-black.
+- Take from it: one visual idea per line of the lyric, and the picture illustrates the word ("sheeshe", mirrors, becomes a kaleidoscope).
+
+### 02. hitesh_._fx: Sanju (356K likes)
+- Hook: motion-blurred figure in acid green, then a face mid-argument.
+- Pace: 21 s in two halves. Dialogue scene with few cuts for ~12 s, then a burst: ~38 detected changes in the last 8 s, flashes included.
+- Transitions: white frame, black frame, overexposed bloom, RGB split, smear blur, exposure pumping on a held shot.
+- Type: dialogue as big condensed words, each word its own colour and glow, building up a sentence across the frame.
+- Colour: two-colour acid yellow/green, bleached black and white, then red/yellow on black. Small tracking boxes and coordinates over faces. Black-and-white square inset over the coloured shot.
+- Take from it: calm, then drop.
+
+### 03. kapoor.feels: Dev.D, Tame Impala "Loser" (173K likes)
+- Hook: dialogue one word at a time over a posterised blue woman / red man on a rainbow wall.
+- Pace: 25 s; about 9 s on one idea, then the song drops and colour returns to natural film.
+- Type: tiny thin lowercase sans, tight tracking, dead centre, one word at a time, inverting against the picture.
+- Motion: a second clip in a rectangle over the first; a face sliced into offset strips; telescope iris as a cut.
+- Take from it: subject and background graded separately; very small type can be the confident choice.
+
+### 04. mainmohiit: Ranbir, "Ander kya hai" (26.9K likes)
+- One dialogue shot held ~7 s in deep red with yellow-green light; words appear in white condensed caps, the punchline alone in yellow. Then dark, quiet close-ups.
+- Take from it: restraint. One accent colour saved for the line that matters.
+
+### 05. scyke.fx: Rockstar, "Yaad rakhna"
+- Type placed on his jacket so it belongs to the scene; ornate red script for the name "Jordan"; small red lowercase lyric stacking line by line top left.
+- Warm faded film look, soft bloom, whites blown to cream. Whip-blur cuts, one deep-blue starfield frame between shots.
+- Take from it: type as an object in the scene; romantic film grade.
+
+### 06. cinefellas._: "Khud ke dekh" (14.4K likes)
+- Whole scene in one purple. Type changes costume per line: hand-drawn caps, yellow serif italic for "Mummy!!!", red and white italic.
+- Take from it: comedy through typography.
+
+### 07. filmsymphony._: Dhadak (650K likes)
+- Lyric in stacked white condensed caps scrolling up BEHIND the people; painted hearts and an animated flower over real footage.
+- Take from it: hand-drawn elements over film, text behind the subject.
+
+Batch 2 (26 Dec 2026, seven recordings, two images). No notes on the reels; for the two images the owner asked for posts like them, using celebrities, their films and personal history. Reels read from contact sheets, sound not analysed.
+
+### 08. sibuucore: Aashiqui 2 (618K likes)
+- Two-line exchange, each word in its own type: tall yellow serif, blue brush script, then "BARBAADI KI" in pink condensed caps, which stays fixed in the centre for ~9 s while he wrecks the room behind it. Whip-blur cuts.
+- Take from it: the punchline word can stay still while everything else moves.
+
+### 09. premkinaiyyaaa: Ranbir, critics (68.8K likes)
+- Small yellow insults appear one by one on black until they fill the screen; then he is laughing, and headlines praising him stack up behind him with one huge word cut by his head. Ends on one quiet line of text.
+- Take from it: tell a story with type alone, build up, then answer it.
+
+### 10. rrin.mov: Dev.D (176K likes)
+- Background black and white, face in one flat colour that changes on the cut: green, blue, amber, red. No words. Tiny timecode in the corner.
+- Take from it: the cheapest strong idea in the set, and it works on still photos.
+
+### 11. sojaishere: night-city superhero film, Hindi song (537K likes)
+- Black and red, huge wide sans lyric with the picture showing through, white blown-out frames, cyan for one line, edge-detect glitch.
+- Take from it: an unexpected pairing, foreign film with a Hindi song.
+
+### 12. adhiraj.anand: "It's not what you look at" (180K likes, reposted by the owner)
+- White page, cut-out eyes, photo of bottles counted out loud with small Helvetica; bottle caps stand in for the letter O; symmetry lines; then the city.
+- Take from it: graphic design on real photos, wit, white space. Closest to what we can make from stills.
+
+### 13. thesukhsays: Barfi!, "Maula Mere Maula" (315K likes)
+- Greens pushed to neon, skin kept warm orange; yellow storybook serif lyric building beside the people, never on their faces.
+
+### 14. heyviruu: Rockstar, "Tum Ho" (151K likes)
+- Only one object keeps strong colour (his blue denim, her red). Condensed white dialogue with one word in red. Then black, then mountains in full natural colour.
+
+### Post A. si__mar: video-card meme
+- Fake video thumbnail on black: rounded photo, red progress bar, bold title carrying the joke, small meta line.
+### Post B. bollyhollykk: "The Ranbir in me..." (41.2K likes)
+- Warm black and white photo, two flat translucent red blocks, heavy condensed white caps, first-person line people want to share.
+- Our versions: `studio/posts/` (`posts.json` for copy, `render.js` to render). No invented view counts: the timestamp hides the film's year.
+
+## Patterns across references
+1. Moving film with real dialogue or song, not stills and not a narrator. This is the biggest gap from our reels.
+2. One moment, scene or line of dialogue. Not a biography.
+3. The grade is the design: extreme, two-colour, changing between ideas.
+4. Words are performers: synced to the voice, cut out, behind the subject, on clothing. No subtitle strip along the bottom.
+5. Hold, then burst. Pace changes sharply once rather than staying even.
+6. Texture: grain, bloom, halation, colour fringe, posterise, overexposed frames.
+7. Wide or square picture floating in black, not full-bleed 9:16.
+8. No props, meters or infographics, and only a small signature.
+9. Taste in subjects: Ranbir, Rockstar, Dev.D; romantic, broken, funny.
+10. Colour the person and kill the background, or the reverse (03, 10, 13, 14). Seen most often, try first.
+11. One word in a different colour or face carries the meaning.
+12. Lines people see themselves in ("literally me") get shared.
+
+## Applied so far
+- **I'm Fine** (`reels/im_fine.py`, 26 Dec 2026, awaiting feedback): first reel on this taste. One feeling (Ved, the office self against the real self) in 30 s. Small boxed picture on black, full screen only when he breaks out. Person in one flat colour against black and white. No caption strip, no props, small FORMA signature. Calm for 14 s, about 20 cuts in 5 s, silence, then one natural-colour shot.
+- **I'm Fine, film cut** (`reels/im_fine_film.py`, scenes in `reels/fine_film/`, 26 Dec 2026, awaiting feedback): the same idea rebuilt on two recorded *Tamasha* scenes, 42.6 s. One trick per line, each one drawn from the words: a wall of a thousand smiles forms the crying face; a mirror inside a mirror, one colour per level; HOW / ARE / YOU? between three moods of one face; "knees" drops when he does; "story" is written in gold; the old man's words fly across to him; a dive into the pupil, where he is a boy; laughing mouths as the Os in TOO; the wall switches off like televisions; the "I'm fine" mirror shatters and he leaps through it with his red, yellow and blue selves behind him.
+- Film-clip workflow: `lib/filmframes.py` (recording to true film frames), `lib/filmplates.py` (even 24 fps, cut-out per frame, slow motion), then scenes. One film frame per output frame at 30 fps is 1.25x speed and stays sharp; use halfway frames for slow motion. Crop inside player buttons and channel logos.
+- Lessons: letters need clear space around the head or the word misreads ("boy" became "bov"); let flying glass clear the word within half a second; when a person is lifted off a background, look at the empty background on its own at full size.
+- Trails and speed lines go BEHIND the direction of travel: check which way the person faces first.
+
+## Voice (owner's decision, 26 Dec 2026)
+- Plain, natural English with no Indian accent. The owner rejected ElevenLabs voice C on "I'm Fine" and asked for "a normal english voice that you think will suit".
+- Now using ElevenLabs "Brian" (used on both versions of I'm Fine) (`nPczCjzI2devNBz1zQrb`): speed 0.82, stability 0.4 to 0.5, similarity 0.8, style 0.15 to 0.3, plain English spelling. Default speed is too quick for a quiet reel. Awaiting feedback.
+- The first reels' "Kabir" sample is lost; it can be rebuilt with Chatterbox from any early reel the owner sends.
+
+## Try in the next reel
+- Film clips supplied by the owner; without clips, animate stills with depth, exposure pumps and slices.
+- One idea instead of a life story; 20 to 30 s.
+- No subtitle strip: every spoken word staged in the frame.
+- Subject and background graded separately; three or four palettes.
+- One quiet section, one burst.
+- Text may cross the body, but keep eyes clear unless the owner says otherwise (reference 03 does put type on faces).

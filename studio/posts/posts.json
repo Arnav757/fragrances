@@ -1,0 +1,297 @@
+{
+ "poster": [
+  {
+   "id": "01_salman",
+   "img": "salman_bhai/src/10.jpg",
+   "pos": "50% 40%",
+   "zoom": 1.03,
+   "text": [
+    "THE PREM IN ME",
+    "SAYS SORRY.",
+    "THE RADHE IN ME",
+    "NEVER MOVED ON."
+   ],
+   "at": [
+    60,
+    890,
+    118
+   ],
+   "red": [
+    [
+     250,
+     95,
+     830,
+     370
+    ],
+    [
+     0,
+     560,
+     300,
+     160
+    ]
+   ]
+  },
+  {
+   "id": "02_ranbir",
+   "img": "ranbir_mix/src/21.jpg",
+   "pos": "10% 0%",
+   "zoom": 1.0,
+   "text": [
+    "MONDAY TO FRIDAY,",
+    "I AM VED.",
+    "BUT THE DON IN ME",
+    "WANTS TO RUN."
+   ],
+   "at": [
+    60,
+    880,
+    118
+   ],
+   "red": [
+    [
+     0,
+     60,
+     560,
+     380
+    ],
+    [
+     700,
+     500,
+     380,
+     220
+    ]
+   ]
+  },
+  {
+   "id": "03_srk",
+   "img": "srk_king/src/31.jpg",
+   "pos": "0% 0%",
+   "zoom": 1.0,
+   "text": [
+    "HE LOST HIS PARENTS",
+    "IN DELHI.",
+    "HE FOUND A FAMILY",
+    "IN MUMBAI."
+   ],
+   "at": [
+    60,
+    880,
+    112
+   ],
+   "red": [
+    [
+     60,
+     60,
+     560,
+     320
+    ],
+    [
+     640,
+     450,
+     440,
+     290
+    ]
+   ]
+  },
+  {
+   "id": "04_hrithik",
+   "img": "hrithik2/src/01.jpg",
+   "pos": "50% 100%",
+   "zoom": 1.0,
+   "text": [
+    "THE DOCTORS SAID",
+    "HE COULD NEVER DANCE.",
+    "SO HE DANCED."
+   ],
+   "at": [
+    60,
+    1000,
+    112
+   ],
+   "red": [
+    [
+     330,
+     300,
+     750,
+     330
+    ],
+    [
+     0,
+     700,
+     330,
+     170
+    ]
+   ]
+  },
+  {
+   "id": "05_irrfan",
+   "img": "irrfan/src/15.jpg",
+   "pos": "50% 45%",
+   "zoom": 1.0,
+   "text": [
+    "THE IRRFAN IN ME",
+    "EATS ALONE.",
+    "AND STILL HOPES",
+    "FOR A LETTER."
+   ],
+   "at": [
+    60,
+    890,
+    118
+   ],
+   "red": [
+    [
+     230,
+     270,
+     850,
+     350
+    ],
+    [
+     0,
+     560,
+     230,
+     160
+    ]
+   ]
+  },
+  {
+   "id": "06_yash",
+   "img": "yash/src/03.jpg",
+   "pos": "50% 40%",
+   "zoom": 1.0,
+   "text": [
+    "₹300 IN HIS POCKET.",
+    "NO GODFATHER.",
+    "NO PLAN B."
+   ],
+   "at": [
+    60,
+    980,
+    122
+   ],
+   "red": [
+    [
+     200,
+     210,
+     880,
+     410
+    ],
+    [
+     0,
+     690,
+     300,
+     150
+    ]
+   ]
+  },
+  {
+   "id": "07_aamir",
+   "img": "aamir/src/19.jpg",
+   "pos": "45% 0%",
+   "zoom": 1.0,
+   "text": [
+    "THE RANCHO IN ME",
+    "SAYS ALL IS WELL.",
+    "MY BANK BALANCE",
+    "SAYS ARE YOU SURE?"
+   ],
+   "at": [
+    60,
+    880,
+    112
+   ],
+   "red": [
+    [
+     230,
+     130,
+     850,
+     410
+    ],
+    [
+     0,
+     610,
+     330,
+     140
+    ]
+   ]
+  },
+  {
+   "id": "08_ranveer",
+   "img": "ranveer2/src/12.jpg",
+   "pos": "50% 0%",
+   "zoom": 1.0,
+   "text": [
+    "THE RANVEER IN ME",
+    "BOUGHT IT.",
+    "THE RANBIR IN ME",
+    "NEVER WORE IT."
+   ],
+   "at": [
+    60,
+    890,
+    118
+   ],
+   "red": [
+    [
+     120,
+     105,
+     960,
+     330
+    ],
+    [
+     0,
+     540,
+     330,
+     180
+    ]
+   ]
+  }
+ ],
+ "card": [
+  {
+   "id": "09_salman",
+   "img": "salman_bhai/src/29.jpg",
+   "pos": "30% 50%",
+   "title": "Every group has one friend who says “I don’t watch Salman films” and then knows every single dialogue.",
+   "meta": "Salman Khan · 27 December",
+   "time": "27:12",
+   "prog": 62
+  },
+  {
+   "id": "10_aamir",
+   "img": "aamir/src/21.jpg",
+   "pos": "50% 40%",
+   "title": "He said “bro, I haven’t studied anything.” He topped the class. We don’t talk anymore.",
+   "meta": "3 Idiots · 2009",
+   "time": "20:09",
+   "prog": 45
+  },
+  {
+   "id": "11_irrfan",
+   "img": "irrfan/src/16.jpg",
+   "pos": "50% 40%",
+   "title": "Nobody is coming to save you. But somebody might share their lunch, and some days that is enough.",
+   "meta": "The Lunchbox · 2013",
+   "time": "20:13",
+   "prog": 70
+  },
+  {
+   "id": "12_ranbir",
+   "img": "ranbir_mix/src/11.jpg",
+   "pos": "60% 30%",
+   "title": "Quit my job on Monday to go find myself. Found my rent due on Tuesday.",
+   "meta": "Yeh Jawaani Hai Deewani · 2013",
+   "time": "20:13",
+   "prog": 30
+  },
+  {
+   "id": "13_srk",
+   "img": "srk_king/src/18.jpg",
+   "pos": "50% 22%",
+   "title": "You have done this pose in at least one photo. Don’t lie. It is still on your phone.",
+   "meta": "Kal Ho Naa Ho · 2003",
+   "time": "20:03",
+   "prog": 55
+  }
+ ]
+}
