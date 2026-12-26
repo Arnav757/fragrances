@@ -4,13 +4,14 @@ What the owner likes, so every new reel starts from it. Read this before plannin
 Study references for technique (pacing, cuts, type, colour, sound). Never copy a reel's footage or design outright.
 
 ## Standing rules (said by the owner)
-- Voiceover in English only, with an Indian accent. No music in the file: a song is added in Instagram.
+- Voiceover in plain, natural English, no Indian accent (see Voice). No music in the file: a song is added in Instagram.
 - Photos not too zoomed in. Never cover the face with text or graphics.
 - Must not look templated or AI-made. New fonts, colours and concept for every reel.
 - Lots of top-tier animation, high image quality, strong hook in the first seconds.
 - End on the FORMA logo animation. Deliver with a caption and a song suggestion.
 - Openings liked: photos fast-forwarding one on top of another and landing on a hero shot.
-- Described as wanted: classy, sexy, cool, beautiful.
+- Described as wanted: classy, sexy, cool, beautiful, "absolutely insane".
+- Real film footage, not only photos: asked "arent you adding the videos" about the photo version of I'm Fine, then sent recordings. The owner screen-records scenes and we cut them in; we never pull clips ourselves.
 
 ## Disliked
 - "Very boring" pacing; over-zoomed photos; a crown graphic that hid the face; facts that do not match the photo.
@@ -119,11 +120,14 @@ Batch 2 (26 Dec 2026, seven recordings, two images). No notes on the reels; for 
 
 ## Applied so far
 - **I'm Fine** (`reels/im_fine.py`, 26 Dec 2026, awaiting feedback): first reel on this taste. One feeling (Ved, the office self against the real self) in 30 s. Small boxed picture on black, full screen only when he breaks out. Person in one flat colour against black and white. No caption strip, no props, small FORMA signature. Calm for 14 s, about 20 cuts in 5 s, silence, then one natural-colour shot.
+- **I'm Fine, film cut** (`reels/im_fine_film.py`, scenes in `reels/fine_film/`, 26 Dec 2026, awaiting feedback): the same idea rebuilt on two recorded *Tamasha* scenes, 42.6 s. One trick per line, each one drawn from the words: a wall of a thousand smiles forms the crying face; a mirror inside a mirror, one colour per level; HOW / ARE / YOU? between three moods of one face; "knees" drops when he does; "story" is written in gold; the old man's words fly across to him; a dive into the pupil, where he is a boy; laughing mouths as the Os in TOO; the wall switches off like televisions; the "I'm fine" mirror shatters and he leaps through it with his red, yellow and blue selves behind him.
+- Film-clip workflow: `lib/filmframes.py` (recording to true film frames), `lib/filmplates.py` (even 24 fps, cut-out per frame, slow motion), then scenes. One film frame per output frame at 30 fps is 1.25x speed and stays sharp; use halfway frames for slow motion. Crop inside player buttons and channel logos.
+- Lessons: letters need clear space around the head or the word misreads ("boy" became "bov"); let flying glass clear the word within half a second; when a person is lifted off a background, look at the empty background on its own at full size.
 - Trails and speed lines go BEHIND the direction of travel: check which way the person faces first.
 
 ## Voice (owner's decision, 26 Dec 2026)
 - Plain, natural English with no Indian accent. The owner rejected ElevenLabs voice C on "I'm Fine" and asked for "a normal english voice that you think will suit".
-- Now using ElevenLabs "Brian" (`nPczCjzI2devNBz1zQrb`): speed 0.82, stability 0.4 to 0.5, similarity 0.8, style 0.15 to 0.3, plain English spelling. Default speed is too quick for a quiet reel. Awaiting feedback.
+- Now using ElevenLabs "Brian" (used on both versions of I'm Fine) (`nPczCjzI2devNBz1zQrb`): speed 0.82, stability 0.4 to 0.5, similarity 0.8, style 0.15 to 0.3, plain English spelling. Default speed is too quick for a quiet reel. Awaiting feedback.
 - The first reels' "Kabir" sample is lost; it can be rebuilt with Chatterbox from any early reel the owner sends.
 
 ## Try in the next reel

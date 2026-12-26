@@ -86,3 +86,13 @@ FINE="$HOME/.local/share/fonts/fine"; mkdir -p "$FINE"
 for f in league-gothic:400:normal shrikhand:400:normal pinyon-script:400:normal yellowtail:400:normal inter-tight:300:normal instrument-serif:400:italic; do
   IFS=: read -r n w st <<< "$f"; curl -sfL -o "$FINE/$n-$st.ttf" "https://cdn.jsdelivr.net/fontsource/fonts/$n@latest/latin-$w-$st.ttf"
 done
+# film clips and type for reels/im_fine_film.py
+MODELS="$HOME/.cache/forma-studio/models"; VED="$HOME/.local/share/fonts/ved"; mkdir -p "$MODELS" "$VED"
+get() { [[ -s "$2" ]] || curl -sfL -o "$2" "$1"; }
+get "https://github.com/PeterL1n/RobustVideoMatting/releases/download/v1.0.0/rvm_resnet50_fp32.onnx" "$MODELS/rvm_resnet50.onnx"                              # cuts a person out of moving video
+get "https://huggingface.co/yuvraj108c/rife-onnx/resolve/main/rife49_ensemble_True_scale_1_sim.onnx" "$MODELS/rife49.onnx"                                     # in-between frames for slow motion
+G=https://raw.githubusercontent.com/google/fonts/main/ofl; C=https://cdn.jsdelivr.net/fontsource/fonts
+get "$G/anybody/Anybody%5Bwdth%2Cwght%5D.ttf" "$VED/anybody.ttf"; get "$G/anybody/Anybody-Italic%5Bwdth%2Cwght%5D.ttf" "$VED/anybody-i.ttf"; get "$G/archivo/Archivo%5Bwdth%2Cwght%5D.ttf" "$VED/archivo.ttf"
+for f in fell:im-fell-english:normal fell-i:im-fell-english:italic monoton:monoton:normal caveat:caveat-brush:normal rozha:rozha-one:normal; do
+  IFS=: read -r o n st <<< "$f"; get "$C/$n@latest/latin-400-$st.ttf" "$VED/$o.ttf"
+done
