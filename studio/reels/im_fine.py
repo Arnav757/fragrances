@@ -142,8 +142,8 @@ def fine(c, t):
     fg, a, bg = view("24", w, h, .53, .50, 1.0 + .035 * u, t, par=(0, 6), hand=.9)
     b = bw(bg, 1.2, .42); cv = np.zeros((H, W, 3), np.float32); blit(cv, x, y, b)
     e = out((t - T[9]) / .35)
-    if t > T[9]: put(cv, mask("I'm", "serif", 220, 155, 720, "mm"), ACID, 1, .10)
-    if t > T[11]: put(cv, mask("fine.", "serif", 220, 905, 800 - int(30 * (1 - out((t - T[11]) / .3))), "mm"), ACID, 1, .10)
+    if t > T[9]: put(cv, mask("I'm", "serif", 176, 150, 740, "mm"), ACID, 1, .10)
+    if t > T[11]: put(cv, mask("fine.", "serif", 176, 922, 800 - int(30 * (1 - out((t - T[11]) / .3))), "mm"), ACID, 1, .10)
     im = cv[y:y + h, x:x + w]; im = im * (1 - a) + tint(fg, AMBER, 1.35, .22) * a; blit(c, x, y, bloom(im, .28))
 
 
@@ -245,7 +245,7 @@ def never(c, t):
         if t < kf - .2:
             for k, s, yy in ((46, "he", 0), (47, "is", 0), (48, "just", 0), (49, "waiting", 1), (50, "for", 1), (51, "you", 1), (52, "to stop", 2), (54, "saying", 2)):
                 if t > T[k]:
-                    xs = {46: 250, 47: 374, 48: 470, 49: 250, 50: 592, 51: 734, 52: 250, 54: 560}[k]; put(cv, mask(s, "serif", 120, xs, 1390 + 112 * yy, "ls"), ACID if k == 51 else WHITE)
+                    xs = {46: 250, 47: 374, 48: 470, 49: 250, 50: 616, 51: 762, 52: 250, 54: 560}[k]; put(cv, mask(s, "serif", 120, xs, 1390 + 112 * yy, "ls"), ACID if k == 51 else WHITE)
         c[:] = cv
     if t > T[55]: put(c, mask("i'm fine", "sans", 58, W // 2, 960, "mm", -2), ACID, 1 - ease((t - TE[56] - .28) / .2))
     k = out((t - TE[56] - .02) / .22)
