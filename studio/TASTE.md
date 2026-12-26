@@ -122,8 +122,9 @@ Batch 2 (26 Dec 2026, seven recordings, two images). No notes on the reels; for 
 - Trails and speed lines go BEHIND the direction of travel: check which way the person faces first.
 
 ## Voice (owner's decision, 26 Dec 2026)
-- Use the English voice from the first reels (Chatterbox, "Kabir" sample), with no Indian accent. The owner disliked ElevenLabs voice C on "I'm Fine". This replaces the earlier "English with an Indian accent" rule.
-- The sample `kabir_voice_prompt.wav` was lost with an old container. Rebuild it from 10 to 15 s of clean speech in any early reel the owner sends, and keep a copy the owner can download.
+- Plain, natural English with no Indian accent. The owner rejected ElevenLabs voice C on "I'm Fine" and asked for "a normal english voice that you think will suit".
+- Now using ElevenLabs "Brian" (`nPczCjzI2devNBz1zQrb`): speed 0.82, stability 0.4 to 0.5, similarity 0.8, style 0.15 to 0.3, plain English spelling. Default speed is too quick for a quiet reel. Awaiting feedback.
+- The first reels' "Kabir" sample is lost; it can be rebuilt with Chatterbox from any early reel the owner sends.
 
 ## Try in the next reel
 - Film clips supplied by the owner; without clips, animate stills with depth, exposure pumps and slices.
