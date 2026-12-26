@@ -51,3 +51,4 @@ next-env.d.ts
 # content studio renders and assets
 /studio/work/
 __pycache__/
+/studio/posts/out/

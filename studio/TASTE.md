@@ -69,6 +69,40 @@ Batch 1 (26 Dec 2026, four screen recordings, seven reels). The owner gave no no
 - Lyric in stacked white condensed caps scrolling up BEHIND the people; painted hearts and an animated flower over real footage.
 - Take from it: hand-drawn elements over film, text behind the subject.
 
+Batch 2 (26 Dec 2026, seven recordings, two images). No notes on the reels; for the two images the owner asked for posts like them, using celebrities, their films and personal history. Reels read from contact sheets, sound not analysed.
+
+### 08. sibuucore: Aashiqui 2 (618K likes)
+- Two-line exchange, each word in its own type: tall yellow serif, blue brush script, then "BARBAADI KI" in pink condensed caps, which stays fixed in the centre for ~9 s while he wrecks the room behind it. Whip-blur cuts.
+- Take from it: the punchline word can stay still while everything else moves.
+
+### 09. premkinaiyyaaa: Ranbir, critics (68.8K likes)
+- Small yellow insults appear one by one on black until they fill the screen; then he is laughing, and headlines praising him stack up behind him with one huge word cut by his head. Ends on one quiet line of text.
+- Take from it: tell a story with type alone, build up, then answer it.
+
+### 10. rrin.mov: Dev.D (176K likes)
+- Background black and white, face in one flat colour that changes on the cut: green, blue, amber, red. No words. Tiny timecode in the corner.
+- Take from it: the cheapest strong idea in the set, and it works on still photos.
+
+### 11. sojaishere: night-city superhero film, Hindi song (537K likes)
+- Black and red, huge wide sans lyric with the picture showing through, white blown-out frames, cyan for one line, edge-detect glitch.
+- Take from it: an unexpected pairing, foreign film with a Hindi song.
+
+### 12. adhiraj.anand: "It's not what you look at" (180K likes, reposted by the owner)
+- White page, cut-out eyes, photo of bottles counted out loud with small Helvetica; bottle caps stand in for the letter O; symmetry lines; then the city.
+- Take from it: graphic design on real photos, wit, white space. Closest to what we can make from stills.
+
+### 13. thesukhsays: Barfi!, "Maula Mere Maula" (315K likes)
+- Greens pushed to neon, skin kept warm orange; yellow storybook serif lyric building beside the people, never on their faces.
+
+### 14. heyviruu: Rockstar, "Tum Ho" (151K likes)
+- Only one object keeps strong colour (his blue denim, her red). Condensed white dialogue with one word in red. Then black, then mountains in full natural colour.
+
+### Post A. si__mar: video-card meme
+- Fake video thumbnail on black: rounded photo, red progress bar, bold title carrying the joke, small meta line.
+### Post B. bollyhollykk: "The Ranbir in me..." (41.2K likes)
+- Warm black and white photo, two flat translucent red blocks, heavy condensed white caps, first-person line people want to share.
+- Our versions: `studio/posts/` (`posts.json` for copy, `render.js` to render). No invented view counts: the timestamp hides the film's year.
+
 ## Patterns across references
 1. Moving film with real dialogue or song, not stills and not a narrator. This is the biggest gap from our reels.
 2. One moment, scene or line of dialogue. Not a biography.
@@ -79,6 +113,9 @@ Batch 1 (26 Dec 2026, four screen recordings, seven reels). The owner gave no no
 7. Wide or square picture floating in black, not full-bleed 9:16.
 8. No props, meters or infographics, and only a small signature.
 9. Taste in subjects: Ranbir, Rockstar, Dev.D; romantic, broken, funny.
+10. Colour the person and kill the background, or the reverse (03, 10, 13, 14). Seen most often, try first.
+11. One word in a different colour or face carries the meaning.
+12. Lines people see themselves in ("literally me") get shared.
 
 ## Try in the next reel
 - Film clips supplied by the owner; without clips, animate stills with depth, exposure pumps and slices.
