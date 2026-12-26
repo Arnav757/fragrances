@@ -96,3 +96,6 @@ get "$G/anybody/Anybody%5Bwdth%2Cwght%5D.ttf" "$VED/anybody.ttf"; get "$G/anybod
 for f in fell:im-fell-english:normal fell-i:im-fell-english:italic monoton:monoton:normal caveat:caveat-brush:normal rozha:rozha-one:normal; do
   IFS=: read -r o n st <<< "$f"; get "$C/$n@latest/latin-400-$st.ttf" "$VED/$o.ttf"
 done
+# type for reels/stay_film.py: a grotesk for what the narrator says, a one-stroke hand (real pen paths) for what is written on the glass
+STAY="$HOME/.local/share/fonts/stay"; mkdir -p "$STAY"
+get "$G/familjengrotesk/FamiljenGrotesk%5Bwght%5D.ttf" "$STAY/familjen.ttf"; get "https://gitlab.com/oskay/svg-fonts/-/raw/master/fonts/EMS/EMSCasualHand.svg" "$STAY/EMSCasualHand.svg"
