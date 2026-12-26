@@ -53,7 +53,7 @@ def listen(t, i):
     if a > .01: k = ease((t - 22.74) / .12); touch = (lerp(Z["far"] * .75, Z["hand"] * .92, k) * a, Z["skin"])
     o = look(sc, c, NIGHT * 1.12, drops=[(x, y, r, 1 - float(np.max(b))) for x, y, r, _ in heads(Z["D"], t)] + heads(Z["D2"], t), touch=touch, sharp=0); return finish(o, i, .38)
 def pal(t, i):
-    a, b = L1["hold"]; td = t if t < a else a if t < b else t - (b - a); gl = ease((t - 24.14) / .46); k = 38 + (td - 23.3) * 15; im = grade(clip("plea", k), 1.14, .91, 1.10, 1.0); sc = stage(im, FX(k), 296, 1.10 + .07 * ease((td - 23.2) / 4), lerp(472, 540, gl), lerp(772, 655, gl), 90, .55); b0 = breath(t, 27.70, .46, 540, 1300, 12)
+    a, b = L1["hold"]; td = t if t < a else a if t < b else t - (b - a); gl = ease((t - 24.14) / .46); k = 38 + (td - 23.3) * 15; im = grade(clip("plea", k), 1.14, .91, 1.10, 1.0); sc = stage(im, FX(k), 296, lerp(1.10, .98, gl) + .06 * ease((td - 24.4) / 3), lerp(472, 536, gl), lerp(772, 650, gl), 90, .55); b0 = breath(t, 27.70, .46, 540, 1300, 12)
     c = np.maximum(np.maximum(L1["K"].clear(t), L1["K2"].clear(t)), L1["R"].clear(td)); c = np.maximum(c, Z["K2"].clear(t) * (1 - ease((t - 24.28) / .45))) * (1 - b0); touch = None
     if t < 23.50: u = ease((t - 23.24) / .18); touch = (lerp(Z["hand"] * .92, Z["far"] * .55, u) * (1 - ease((t - 23.33) / .16)), Z["skin"])                       # the hand leaves, its print stays, and he is behind it
     elif 24.15 < t < 24.70: touch = (palm(lerp(1260, -180, clamp((t - 24.22) / .33)) + 40, 670, 1 - ease((t - 24.50) / .14), 1.3, -.55, (16, 90)), SKIN)

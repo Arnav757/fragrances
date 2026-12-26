@@ -21,6 +21,8 @@ def stage(x, cx, cy, s, ox=W / 2, oy=800, seam=60, fall=1.0):
     """Film frame at its own shape; past its edges the room goes on, out of focus."""
     h, w = x.shape[:2]; M = np.float32([[s, 0, ox - cx * s], [0, s, oy - cy * s]]); y0, y1 = oy - cy * s, oy + (h - cy) * s
     a = cv2.warpAffine(x, M, (W, H), flags=cv2.INTER_CUBIC if s > 1 else cv2.INTER_LINEAR if s > .8 else cv2.INTER_AREA, borderMode=cv2.BORDER_REFLECT_101)
+    x0 = int(np.ceil(ox - cx * s)) + 2                                                                 # left of the film frame the wall simply goes on (a mirrored edge would show half a second face)
+    if 2 < x0 < W // 2: col = cv2.GaussianBlur(a[:, x0:x0 + 10].mean(1, keepdims=True).reshape(H, 1, 3), (1, 55), 0, sigmaY=9); u = sm((XX[:1, :x0 + 60] - x0) / 60); a[:, :x0 + 60] = a[:, :x0 + 60] * u[..., None] + col.reshape(H, 1, 3) * (1 - u[..., None])
     if y0 < -seam and y1 > H + seam: return np.clip(a, 0, 1)
     k = (sm((YY[:, :1] - y0) / seam) * sm((y1 - YY[:, :1]) / seam))[..., None]; far = 1 - (1 - fall) * np.clip(np.maximum(y0 - YY[:, :1], YY[:, :1] - y1) / 420, 0, 1)[..., None]; return np.clip(a * k + blurred(a, 46) * far * (1 - k), 0, 1)
 @lru_cache(maxsize=64)
