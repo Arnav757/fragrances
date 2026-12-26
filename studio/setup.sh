@@ -102,3 +102,8 @@ get "$G/familjengrotesk/FamiljenGrotesk%5Bwght%5D.ttf" "$STAY/familjen.ttf"; get
 # type for reels/andar_film.py: a very tall caps for what he says, an old-style italic for what is sung
 ANDAR="$HOME/.local/share/fonts/andar"; mkdir -p "$ANDAR"
 get "$G/sixcaps/SixCaps.ttf" "$ANDAR/sixcaps.ttf"; get "$G/cormorant/Cormorant-Italic%5Bwght%5D.ttf" "$ANDAR/cormorant-i.ttf"
+# type and depth for reels/maachis_film.py: chiselled caps for what the storyteller says, a warm italic for the small words, and a model that sees depth so one flame can really light a film frame
+MAACHIS="$HOME/.local/share/fonts/maachis"; mkdir -p "$MAACHIS" "$MODELS/depth"
+get "$G/rakkas/Rakkas-Regular.ttf" "$MAACHIS/rakkas.ttf"; get "$G/tirodevanagarihindi/TiroDevanagariHindi-Regular.ttf" "$MAACHIS/tiro.ttf"; get "$G/tirodevanagarihindi/TiroDevanagariHindi-Italic.ttf" "$MAACHIS/tiro-i.ttf"
+get "https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model.onnx" "$MODELS/depth/da2s.onnx"
+get "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesr-general-x4v3.pth" "$HOME/.cache/forma-studio/realesr-general-x4v3.pth"                # sharpens photos (photoprep) and small people in film shots (filmsharp)
