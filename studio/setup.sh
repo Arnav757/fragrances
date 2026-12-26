@@ -81,3 +81,8 @@ say "Self-test"
 python "$HERE/tools/selftest.py"
 echo
 echo "Studio ready. Activate with: source $VENV/bin/activate"
+# type for reels/im_fine.py
+FINE="$HOME/.local/share/fonts/fine"; mkdir -p "$FINE"
+for f in league-gothic:400:normal shrikhand:400:normal pinyon-script:400:normal yellowtail:400:normal inter-tight:300:normal instrument-serif:400:italic; do
+  IFS=: read -r n w st <<< "$f"; curl -sfL -o "$FINE/$n-$st.ttf" "https://cdn.jsdelivr.net/fontsource/fonts/$n@latest/latin-$w-$st.ttf"
+done

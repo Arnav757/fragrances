@@ -117,6 +117,10 @@ Batch 2 (26 Dec 2026, seven recordings, two images). No notes on the reels; for 
 11. One word in a different colour or face carries the meaning.
 12. Lines people see themselves in ("literally me") get shared.
 
+## Applied so far
+- **I'm Fine** (`reels/im_fine.py`, 26 Dec 2026, awaiting feedback): first reel on this taste. One feeling (Ved, the office self against the real self) in 30 s. Small boxed picture on black, full screen only when he breaks out. Person in one flat colour against black and white. No caption strip, no props, small FORMA signature. Calm for 14 s, about 20 cuts in 5 s, silence, then one natural-colour shot.
+- Trails and speed lines go BEHIND the direction of travel: check which way the person faces first.
+
 ## Try in the next reel
 - Film clips supplied by the owner; without clips, animate stills with depth, exposure pumps and slices.
 - One idea instead of a life story; 20 to 30 s.
