@@ -121,6 +121,10 @@ Batch 2 (26 Dec 2026, seven recordings, two images). No notes on the reels; for 
 - **I'm Fine** (`reels/im_fine.py`, 26 Dec 2026, awaiting feedback): first reel on this taste. One feeling (Ved, the office self against the real self) in 30 s. Small boxed picture on black, full screen only when he breaks out. Person in one flat colour against black and white. No caption strip, no props, small FORMA signature. Calm for 14 s, about 20 cuts in 5 s, silence, then one natural-colour shot.
 - Trails and speed lines go BEHIND the direction of travel: check which way the person faces first.
 
+## Voice (owner's decision, 26 Dec 2026)
+- Use the English voice from the first reels (Chatterbox, "Kabir" sample), with no Indian accent. The owner disliked ElevenLabs voice C on "I'm Fine". This replaces the earlier "English with an Indian accent" rule.
+- The sample `kabir_voice_prompt.wav` was lost with an old container. Rebuild it from 10 to 15 s of clean speech in any early reel the owner sends, and keep a copy the owner can download.
+
 ## Try in the next reel
 - Film clips supplied by the owner; without clips, animate stills with depth, exposure pumps and slices.
 - One idea instead of a life story; 20 to 30 s.
