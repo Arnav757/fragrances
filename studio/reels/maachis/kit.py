@@ -116,19 +116,19 @@ def clean(x, k=.2, s=3.2):
 def _mm(z):
     """Slopes that ignore the jump where one thing ends and another begins (that jump is what draws ugly outlines)."""
     f = np.zeros_like(z); f[:, :-1] = z[:, 1:] - z[:, :-1]; g = np.zeros_like(z); g[:, 1:] = f[:, :-1]; x = np.where(np.abs(f) < np.abs(g), f, g); f = np.zeros_like(z); f[:-1] = z[1:] - z[:-1]; g = np.zeros_like(z); g[1:] = f[:-1]; return x, np.where(np.abs(f) < np.abs(g), f, g)
-def light(im, z, lamps, amb=.02, flat=.55, relief=1300.0, bump=.16, sat=.8, cast=.6, shape=.72, rim=.35, q=.5, turn=1.0):
+def light(im, z, lamps, amb=.02, flat=.55, relief=1300.0, bump=.16, sat=.8, cast=.6, shape=.72, rim=.35, q=.5, turn=1.0, pen=1.0, smooth=0.0):
     """Relight a film frame. lamps: (x, y, height above the depth plane in pixels, BGR colour, power, reach). Shapes come from the depth map, skin detail stays in the picture, shadows from marching through the depth."""
-    h, w = im.shape[:2]; l = lum(im); lq = cv2.resize(l, None, fx=q, fy=q, interpolation=cv2.INTER_AREA); zr = cv2.resize(z, (lq.shape[1], lq.shape[0]), interpolation=cv2.INTER_AREA) * relief; zq = cv2.GaussianBlur(zr, (0, 0), 1.2)
+    h, w = im.shape[:2]; l = lum(im); lq = cv2.resize(l, None, fx=q, fy=q, interpolation=cv2.INTER_AREA); zr = cv2.resize(z, (lq.shape[1], lq.shape[0]), interpolation=cv2.INTER_AREA) * relief; zq = cv2.GaussianBlur(zr, (0, 0), 1.2); zs = cv2.GaussianBlur(zr, (0, 0), smooth) if smooth else zq      # smooth: rounder shapes, so that a step in the depth map does not turn into a crack
     ex = np.clip(cv2.GaussianBlur(lq, (0, 0), 30), .02, 1); g = np.clip(.20 / ex, .3, 5) ** flat                      # take part of the old lighting out
-    hp = (cv2.GaussianBlur(lq, (0, 0), 1.0) - cv2.GaussianBlur(lq, (0, 0), 5)) * g * bump * 60; mx, my = _mm(zq); mx, my = cv2.GaussianBlur(mx, (0, 0), 1.6), cv2.GaussianBlur(my, (0, 0), 1.6); sx, sy = cv2.Sobel(zq, cv2.CV_32F, 1, 0, ksize=3) / 8, cv2.Sobel(zq, cv2.CV_32F, 0, 1, ksize=3) / 8
+    hp = (cv2.GaussianBlur(lq, (0, 0), 1.0) - cv2.GaussianBlur(lq, (0, 0), 5)) * g * bump * 60; mx, my = _mm(zs); mx, my = cv2.GaussianBlur(mx, (0, 0), 1.6), cv2.GaussianBlur(my, (0, 0), 1.6); sx, sy = cv2.Sobel(zs, cv2.CV_32F, 1, 0, ksize=3) / 8, cv2.Sobel(zs, cv2.CV_32F, 0, 1, ksize=3) / 8
     gx = (mx * (1 - rim) + np.tanh(sx / 3) * 3 * rim + cv2.Sobel(hp, cv2.CV_32F, 1, 0, ksize=3) / 8) * q * 2; gy = (my * (1 - rim) + np.tanh(sy / 3) * 3 * rim + cv2.Sobel(hp, cv2.CV_32F, 0, 1, ksize=3) / 8) * q * 2; nz = 1 / np.sqrt(1 + gx * gx + gy * gy); nx, ny = -gx * nz, -gy * nz
     yy, xx = np.mgrid[0:lq.shape[0], 0:lq.shape[1]].astype(np.float32); xx, yy = xx / q, yy / q; E = np.zeros((*lq.shape, 3), np.float32)
     for x, y, lz, col, p, reach in lamps:
         dx, dy, dz = x - xx, y - yy, lz - zq; r = np.sqrt(dx * dx + dy * dy + dz * dz) + 1; nl = np.clip(((nx * dx + ny * dy + nz * dz) / r + .22) / 1.22, 0, 1); nl = lerp(.62 * sm((nx * dx + ny * dy + nz * dz) / r * 1.5 + .9), nl * 1.25, shape) if turn > 0 else .62; e = nl / (1 + (r / reach) ** 2) * p
         if cast:                                                                                                      # shadows: does anything stand between here and the flame?
             oc = np.zeros_like(lq)
-            for k in (.04, .08, .13, .19, .26, .34, .44, .56): zz = cv2.remap(zq, (xx + dx * k) * q, (yy + dy * k) * q, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); oc = np.maximum(oc, (zz - (zq + dz * k) - 14) / (26 + 110 * k))
-            e = e * (1 - cast * cv2.GaussianBlur(np.clip(oc, 0, 1), (0, 0), 4.5))
+            for k in (.04, .08, .13, .19, .26, .34, .44, .56): zz = cv2.remap(zq, (xx + dx * k) * q, (yy + dy * k) * q, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); oc = np.maximum(oc, (zz - (zq + dz * k) - 14 * pen) / ((26 + 110 * k) * pen))
+            e = e * (1 - cast * cv2.GaussianBlur(np.clip(oc, 0, 1), (0, 0), 4.5 * pen))
         E += e[..., None] * col
     G = cv2.resize(E, (w, h), interpolation=cv2.INTER_LINEAR); g = cv2.resize(g, (w, h), interpolation=cv2.INTER_LINEAR)[..., None]; c = im * g; m = lum(c)[..., None]; c = m + (c - m) * sat; return c * (G + amb)
 def plane(z, x, y, relief, r=26): return float(np.median(z[int(y) - r:int(y) + r, int(x) - r:int(x) + r])) * relief                 # how near the thing at (x, y) is, on the lamp's scale
