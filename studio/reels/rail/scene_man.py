@@ -46,10 +46,14 @@ def face(n, x, ex, ey, ox, oy, z, gain=2.6, cut=.0024):
 def cold(g, k):
     """The passing windows fall on him from above: the same picture seen by cold light."""
     l = lum(g); top = np.clip(1.25 - (YY[:YH] - 700) / 620, .12, 1.2); return g + (l * top * k)[..., None] * COLD * np.float32([1.10, 1.0, .82])
+def _lead(t):
+    """The recording starts too late for the seconds before he speaks: they run slowly, then catch up with his voice at 1.35 s."""
+    e = B.rec("shayari", 1.35); s = (e - .1) / 1.25; u = (t - 1.15) / .2
+    return B.rec("shayari", t) if t >= 1.35 else s * t if t < 1.15 else s * 1.15 + .2 * (s * u + (1 - s) * u * u / 2)
 def hook(t, i):
     """S1, 0 to 3.6 s. The train is already passing when the reel begins."""
     x = 700 - 1450 * (t + 2.2); up = black(YH); fade = float(1 - sm((t - 2.75) / .8)); far = far_train(t, x, 1450, 748, 1.75, 36, YH, bright=.62 * fade); s = cv2.GaussianBlur(far.sum(0)[None], (0, 0), sigmaX=150, sigmaY=.1); up += s * np.exp(-((YY[:YH] - 520) / 260) ** 2)[..., None] * .00042 * (.7 + .6 * _haze()[:YH, :, None]); up += far
-    w = float(lum(cv2.GaussianBlur(far[380:620].mean(0)[None], (0, 0), sigmaX=90, sigmaY=.1))[0, 430]); n = (B.rec("shayari", t) - _t0("med1")) * 24; g = face("med1", n, 310, 322, 430, 905, 1.50 + .035 * t, gain=3.0); up += cold(g, 2.4 * w)
+    w = float(lum(cv2.GaussianBlur(far[380:620].mean(0)[None], (0, 0), sigmaX=90, sigmaY=.1))[0, 430]); n = (_lead(t) - _t0("med1")) * 24; g = face("med1", n, 310, 322, 430, 905, 1.50 + .035 * t, gain=3.0); up += cold(g, 2.4 * w)
     o = np.vstack([up, river(up, YH, t, amp=.75)]); o = glow(o, 24, .10, .05); typed(o, t, "this train wasn't in the script.", .03, 318, off=B.CUT["rail"] - .05, cps=30, px=50); courier(o, t, B.WORDS["shayari"], 1392, off=B.CUT["rail"] - .05); return o
 @lru_cache(maxsize=1)
 def _haze(): return fbm(W, H, 380, 77, 5)
