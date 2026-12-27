@@ -76,7 +76,7 @@ def river(up, yw, t, h=None, amp=1.0, cam=1.7, f=1500.0, tint=(.86, .80, .70), r
     for (rx, ry, age, st) in rings:
         d = np.hypot(x - rx, (y + yw - ry) * 3.1); c = 175.0 * age + 6; e = np.exp(-((d - c) / (26 + 60 * age)) ** 2) * st * np.exp(-age * 1.1); g = np.sin((d - c) / (9 + 6 * age)) * e; sz += g * .5 * np.sign(y + yw - ry + .01); sx += g * .5 * (x - rx) / (d + 30)
     for k in range(S):
-        u = (k + .5) / S - .5; jz = u * 2 + r.uniform(-.5, .5, (hq, wq)).astype(np.float32) * .55 * grain; dy = (sz * 1.0 + jz * (.010 + .030 * lost)) * 2 * f * amp * .5; dx = sx * f * amp * (.10 + .9 * y / f) * 2; my = yw - 1 - np.abs(y + dy * np.minimum(1, y / 60 + .12)); mx = x + dx + jz * 1.5
+        u = (k + .5) / S - .5; jz = u * 2 + r.uniform(-.5, .5, (hq, wq)).astype(np.float32) * .55 * grain; dy = (sz * 1.0 + jz * (.010 + .030 * lost)) * 2 * f * amp * .5; dx = sx * f * amp * (.10 + .9 * y / f) * 2; my = yw - 1 - np.abs(y + dy * np.minimum(1, y / 60 + .12)); mx = np.abs(x + dx + jz * 1.5); mx = w - 1 - np.abs(w - 1 - mx)                      # past the edge of the picture the water mirrors what is there, not a hole
         acc += cv2.remap(up, np.broadcast_to(mx, (hq, wq)).astype(np.float32), np.broadcast_to(my, (hq, wq)).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
     acc /= S; fr = (.95 - .42 * np.clip(y / 900, 0, 1)) * lift; acc *= fr[..., None] * np.float32(tint); acc = acc if q == 1 else cv2.resize(acc, (w, h), interpolation=cv2.INTER_LINEAR); return acc
 # ---------------------------------------------------------------- the last step: developing
