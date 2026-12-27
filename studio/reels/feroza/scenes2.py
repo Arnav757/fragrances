@@ -516,6 +516,7 @@ def standing():
     c = img('h1_cut').copy()
     q = c[1225:1345, 188:262, 3]                                                   # a scrap of the street left inside the loop of his own bracelet
     q[q < 225] = 0
+    c[:, :3, 3] = 0; c[:, -3:, 3] = 0                                              # the border of the cut-out left a hairline on the wall
     return c
 
 
@@ -528,7 +529,7 @@ def ring(t, i):
     yy, xx = np.ogrid[0:H, 0:W]
     d = np.sqrt((xx - 540) ** 2 + (yy - 830) ** 2).astype(np.float32)
     f = over(f, np.broadcast_to(FIRE * 1.02, f.shape), np.clip((430 * e * (1 + .03 * math.sin(u * 4)) - d) / 2 + .5, 0, 1))
-    b, bm = shot_('ring', k, '_b')
+    b, bm = streak(*shot_('ring', k, '_b'), 11)                                    # it runs a third of a link per frame: without blur it would jitter
     f = over(f, b * .86, bm)
     k2 = u - 4.2 * HALF
     if k2 < -.06:
@@ -542,12 +543,21 @@ def ring(t, i):
     sh = cv2.resize(cv2.GaussianBlur(cv2.resize(a, (W // 4, H // 4)), (0, 0), 9), (W, H))
     f = f * (1 - .30 * warp(sh, np.float64([[1, 0, 26], [0, 1, 30]])))[..., None]
     f = over(f, warp(c[..., :3].astype(np.float32) / 255, M), a)
-    g, gm = shot_('ring', k, '_f')
+    g, gm = streak(*shot_('ring', k, '_f'), 19)
     sh = cv2.resize(cv2.GaussianBlur(cv2.resize(gm, (W // 4, H // 4)), (0, 0), 5), (W, H))
-    f = f * (1 - .45 * warp(sh, np.float64([[1, 0, 8], [0, 1, 40]])) * (1 - gm))[..., None]
+    f = f * (1 - .45 * warp(sh, np.float64([[1, 0, 8], [0, 1, 40]]), border=cv2.BORDER_REPLICATE) * (1 - gm))[..., None]     # the shadow runs on past the edge of the picture
     f = over(f, g, gm)
     f = f + WHITE * .7 * math.exp(-u * 20)
     return f, dict(vig=.45)
+
+
+def streak(c, m, n):
+    """Motion blur along the way the chain runs: n pixels, colour and edge together."""
+    p = np.dstack([c * m[..., None], m]).astype(np.float32)
+    q = [cv2.filter2D(p, -1, np.full((1, j), 1 / j, np.float32), borderType=cv2.BORDER_REPLICATE) for j in (n, n // 4 * 2 + 1)]
+    w = np.sqrt(np.clip(1 - ((np.arange(W, dtype=np.float32) - W / 2) / (W * .56)) ** 2, 0, 1))[None, :, None]   # full speed across the middle, slower where it turns away
+    p = q[0] * w + q[1] * (1 - w)
+    return p[..., :3] / np.maximum(p[..., 3], 1e-3)[..., None], p[..., 3]
 
 
 def shot_(name, i, suf):
