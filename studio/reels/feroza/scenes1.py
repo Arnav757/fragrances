@@ -311,8 +311,8 @@ def bad(t, i):
     # where the stone sits on screen: it climbs as we push in, then fills the frame
     x = lerp(lerp(596, 560, e), 540, float(ss(0, .35, rush))) + shx; y = lerp(lerp(1672, 1480, e), 960, float(ss(0, .5, rush)))
     M = pose(B11[0], B11[1], x, y, s)
-    M[0, 2] = min(0, max(M[0, 2], W - 1300 * s)) if rush == 0 else M[0, 2]
-    M[1, 2] = min(0, max(M[1, 2], H - 2353 * s)) if rush == 0 else M[1, 2]
+    M[0, 2] = min(0, max(M[0, 2], W - 1300 * s))                                    # the photo never shows its edge, also not while we fall into the stone
+    M[1, 2] = min(0, max(M[1, 2], H - 2353 * s))
     f = warp(a, M, border=cv2.BORDER_REPLICATE)
     if rush < .02:                                                                 # the wall behind him sits further back
         m = warp(al, M)
@@ -378,6 +378,10 @@ def veins(t, i):
     if j > 0:
         f = warp(f, pose(540, 960, 540 + 5 * j * math.sin(t * 131), 960 + 6 * j * math.cos(t * 117), 1.012 + .02 * j), border=cv2.BORDER_REPLICATE)
     a = float(1 - ss(12.55, 12.72, t))
+    k2 = max(a * float(ss(11.30, 11.50, t)), float(ss(13.06, 13.16, t) * (1 - ss(13.55, 13.72, t))))   # the metal steps back behind the big words
+    if k2 > 0:
+        yy, xx = np.arange(H, dtype=np.float32)[:, None], np.arange(W, dtype=np.float32)[None]
+        f = f * (1 - .66 * k2 * np.exp(-((yy - 398) / 112) ** 4) * np.exp(-((xx - 540) / 440) ** 6))[..., None]
     f = stamp(f, silver('IT GETS', 96, 4), 540, 235, 1, a * float(ss(11.1, 11.2, t)), wipe=float(ss(11.1, 11.4, t)), shadow=.8, soft=24)
     f = stamp(f, silver('VEINS', 230, 10), 540, 385, 1, a * float(ss(11.34, 11.44, t)), wipe=float(ss(11.34, 11.85, t)), shadow=.8, soft=24)
     f = stamp(f, silver('THEN IT', 96, 4), 540, 235, 1, float(ss(12.86, 12.94, t)), wipe=float(ss(12.86, 13.1, t)), shadow=.8, soft=24)

@@ -26,6 +26,7 @@ def cover(q=31, colour=False):
     z = .87
     M = pose(cx, cy, 540, 968, z)
     c, m = warp(c, M), warp(m, M)
+    m = m * (1 - ellipse(421, 873, 15, 15, 0, (W, H), 1.2))                         # a speck at the corner of his eye
     X, Y = M @ np.array([cx, cy, 1.0])
     win = ellipse(X, Y, ax * z * 1.03, ay * z * 1.03, 0, (W, H), 2.5)
     p = warp(C.f1(colour), pose(C.F1['cx'], C.F1['cy'] - 14, X, Y, .715), border=cv2.BORDER_REPLICATE)

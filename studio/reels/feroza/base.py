@@ -187,7 +187,8 @@ def jewel(word, light=2):
     i = ['Hud Hud', 'Dabangg', 'Man', 'Balwan', 'Laage', 'Chattan', 'Rahe', 'Maidan', 'mein Aage', '61'].index(word)
     a = cv2.imread(D + f'r3d/letters/f{i * 6 + light:04d}.png', cv2.IMREAD_UNCHANGED)
     a = a.astype(np.float32) / np.iinfo(a.dtype).max
-    m = a[..., 3]
+    q = a if light == 2 else cv2.imread(D + f'r3d/letters/f{i * 6 + 2:04d}.png', cv2.IMREAD_UNCHANGED)
+    m = q[..., 3].astype(np.float32) / (1 if light == 2 else np.iinfo(q.dtype).max)     # one cut for all lights of a word, or it shivers
     ys, xs = np.where(m > .05)
     y0, y1, x0, x1 = max(0, ys.min() - 6), ys.max() + 7, max(0, xs.min() - 6), xs.max() + 7
     a = a[y0:y1, x0:x1]

@@ -137,19 +137,28 @@ def pile(t, i):
     return f
 
 
-def word(f, piece, x, y, w_, u, tilt=0.0, sh=.6):
+def gem(name, u):
+    """The word with the light running over it as it lands."""
+    k = float(5 * ss(.02, .62, u) - 3 * ss(.80, 1.9, u))
+    a, get = int(min(k, 4.999)), (lambda q: hud(int(name[-1]), q)) if name[:-1] == 'Hud' else (lambda q: jewel(name, q))
+    c0, m0 = get(a)
+    w = k - a
+    return (c0, m0) if w < .02 else (c0 * (1 - w) + get(a + 1)[0] * w, m0)
+
+
+def word(f, name, x, y, w_, u, tilt=0.0, sh=.6):
     """A jewelled word slams down."""
     if u < -.07:
         return f
-    c, m = piece
+    c, m = gem(name, u)
     e = float(np.clip((u + .07) / .10, 0, 1)) ** 1.5
     s = w_ / c.shape[1] * lerp(1.9, 1.0, e) * (1 + .035 * math.exp(-max(0, u) * 14) * math.cos(max(0, u) * 55))
     return stamp(f, (c, m), x, y, s, min(1, e * 1.6), rot=tilt + 5 * (1 - e), shadow=sh, soft=20)
 
 
-@functools.lru_cache(4)
-def hud(k):
-    c, m = jewel('Hud Hud', 2)
+def hud(k, light=2):
+    c, m = jewel('Hud Hud', light)
+    m = jewel('Hud Hud', 2)[1]
     col = np.where(m[:, m.shape[1] * 2 // 5: m.shape[1] * 3 // 5].max(0) < .05)[0]
     x = m.shape[1] * 2 // 5 + (int(col.mean()) if len(col) else m.shape[1] // 10)
     return (c[:, :x], m[:, :x]) if k == 0 else (c[:, x:], m[:, x:])
@@ -170,11 +179,10 @@ def drop(t, i):
         if u < .15:
             f = zoomblur(f, 540, 900, .16 * (1 - u / .15), 7)
         for k in range(2):
-            c_, m_ = hud(k)
-            f = word(f, (c_, m_), (277, 802)[k], (1694, 1666)[k], 520, u - k * HALF, (-3, -3)[k])
+            f = word(f, f'Hud{k}', (277, 802)[k], (1526, 1498)[k], 520, u - k * HALF, (-3, -3)[k])
         return f, dict(vig=.55)
     f = pile(t, i)
-    f = word(f, jewel('Dabangg', 2), 540, 1668, 1010, t - (T['drop'] + 5 * HALF), -3)
+    f = word(f, 'Dabangg', 540, 1536, 1010, t - (T['drop'] + 5 * HALF), -3)
     e = float(inn(T['strip'] - .17, T['strip'], t, 2.4))                           # and into the stone
     if e > 0:
         f = warp(f, pose(*PIN, lerp(PIN[0], 540, e), lerp(PIN[1], 960, e), 1 + 5 * e), border=cv2.BORDER_REPLICATE)
@@ -462,7 +470,7 @@ def pov(t):
     im, a = people()
     f = warp(im, M, border=cv2.BORDER_REPLICATE)
     x, y = M @ np.array([560, 420, 1.0])                                          # the shout stands in the street, behind him
-    g = word(f, jewel('Dabangg', 2), x, y, 1010, t - T['crowd'] - HALF, -4)
+    g = word(f, 'Dabangg', x, y, 1010, t - T['crowd'] - HALF, -4)
     return over(g, f, warp(a, M))
 
 
@@ -524,9 +532,9 @@ def ring(t, i):
     f = over(f, b * .86, bm)
     k2 = u - 4.2 * HALF
     if k2 < -.06:
-        f = word(f, jewel('Man', 2), 290, 176, 500, u, -4); f = word(f, jewel('Balwan', 2), 560, 376, 930, u - 1.0 * HALF, -4)
+        f = word(f, 'Man', 290, 204, 500, u, -4); f = word(f, 'Balwan', 560, 398, 930, u - 1.0 * HALF, -4)
     else:
-        f = word(f, jewel('Laage', 2), 330, 172, 580, k2, -4); f = word(f, jewel('Chattan', 2), 560, 376, 940, k2 - 1.0 * HALF, -4)
+        f = word(f, 'Laage', 330, 200, 580, k2, -4); f = word(f, 'Chattan', 560, 398, 940, k2 - 1.0 * HALF, -4)
     c = standing()
     s = 1.0 * (1 + .012 * math.exp(-(u % (2 * HALF)) * 9)) * lerp(1.18, 1, e)
     M = pose(486, 1441, 540, 1935, s)
@@ -558,7 +566,9 @@ def end(t, i):
     f = f * float(ss(-.05, .25, u))
     f = f + WHITE * .55 * math.exp(-u * 16)
     a = float(1 - ss(2.72, 2.95, u))
-    for j, (w_, t0, y) in enumerate([('61 YEARS', .30, 235), ('7 STONES', .92, 1560), ('1 BHAI', 1.54, 1700)]):
-        f = stamp(f, silver(w_, (112, 112, 150)[j], 6), 540, y, 1, a * float(ss(t0, t0 + .08, u)), wipe=float(ss(t0, t0 + .34, u)), shadow=.8, soft=24)
-    f = stamp(f, silver('FORMA', 34, 14), 540, 1826, 1, a * .8 * float(ss(1.9, 2.2, u)))
+    dim = float(ss(1.30, 1.60, u)) * a                                              # the chain goes quiet under the last line
+    f = f * (1 - .84 * dim * ss(1350, 1450, np.arange(H, dtype=np.float32)))[:, None, None]
+    for j, (w_, t0, y) in enumerate([('61 YEARS', .30, 226), ('7 STONES', .92, 340), ('1 BHAI', 1.54, 1470)]):
+        f = stamp(f, silver(w_, (108, 108, 190)[j], 6), 540, y, 1, a * float(ss(t0, t0 + .08, u)), wipe=float(ss(t0, t0 + .34, u)), shadow=.8, soft=24)
+    f = stamp(f, silver('FORMA', 42, 16), 540, 1602, 1, a * .9 * float(ss(1.9, 2.2, u)))
     return f
