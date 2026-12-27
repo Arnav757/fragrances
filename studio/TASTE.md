@@ -137,6 +137,7 @@ Batch 2 (26 Dec 2026, seven recordings, two images). No notes on the reels; for 
 - Mix everything in linear light and develop at the end (`reels/rail/look.py`): glows, out-of-focus lights and reflections then add up like real ones, and a dark film clip can be laid on black as light, without a cut-out. That matters for night scenes: black hair on a black river cannot be cut out (`lib/nightmatte.py` helps a little), so keep bright things away from the head instead.
 - A mirror surface (river) under every shot ties film clips and drawn objects into one place. For a face in water keep the waves almost still (amp under .1) while it has to be recognised.
 - Small phone clips (588 px wide): fine inside a window or a strip; put the sharp recording in the close-ups.
+- Check lips against the voice on m, b and p (closed lips = a gap in the sound), per recording: one phone recording had its sound 0.17 s late, the next one was exact.
 - One light for a whole reel: a depth map per film frame (`lib/depth.py`) lets a drawn flame really light faces, walls and letters. Keep the lamp clearly in front of the face, or cheeks turn into red patches. Where the look is a flat print (posters, label), leave the depth light out.
 - A person far away in a shot: `lib/filmsharp.py` doubles that part of the frame. Hair cut off by the top of the film frame: dissolve it into noise on black, or round it like scissors on a cut-out.
 - Words on top of fire or a bright shirt need a dark halo and near-white letters, or they melt into it (DIL).
