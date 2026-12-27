@@ -1,0 +1,17 @@
+{
+ "_": "One star, one colour, one block on half the face, one line people send to a friend. face: height of the face as a share of the picture; eyes: where the eyes sit; block: x, y, w, h (0-1) or null for the half-face default",
+ "salman61":  {"img": "salman61",  "color": "#12b9b3", "face": 0.33, "eyes": [0.50, 0.27], "x": 440, "size": 110, "pitch": 93, "stone": true, "text": ["HE IS 61 TODAY", "AND STILL", "NOT MARRIED.", "RELAX, MUMMY.", "I HAVE TIME."]},
+ "salmantn":  {"img": "salmantn9", "color": "#c4101c", "face": 0.30, "eyes": [0.55, 0.30], "text": ["I TOLD EVERYONE", "I MOVED ON.", "MY HAIR SAYS", "TERE NAAM."]},
+ "srk":       {"img": "srk",       "color": "#e8a400", "face": 0.27, "eyes": [0.58, 0.31], "text": ["WHEN HE SAYS", "HE IS ROMANTIC", "BUT I WAS", "RAISED ON", "SHAH RUKH KHAN"]},
+ "ranbir":    {"img": "ranbir",    "color": "#c4101c", "face": 0.32, "eyes": [0.55, 0.30], "text": ["WHEN I AM", "COMPLETELY", "OVER HER", "BUT THE DJ PLAYS", "CHANNA MEREYA"]},
+ "hrithik":   {"img": "hrithik",   "color": "#17a35a", "face": 0.36, "eyes": [0.58, 0.36], "text": ["GOD TOOK", "HIS TIME", "WITH HIM.", "WITH ME,", "HE HAD", "A MEETING."]},
+ "ranveer":   {"img": "ranveer",   "color": "#f2c100", "colour": true, "sig": "r", "face": 0.20, "eyes": [0.55, 0.21], "block": [0.468, 0.055, 0.34, 0.505], "text": ["SHE SAID", "DRESS NORMAL TO", "MEET HER PARENTS.", "THIS IS", "MY NORMAL."]},
+ "saif":      {"img": "saif",      "color": "#7a2bd6", "face": 0.30, "eyes": [0.58, 0.31], "text": ["BORN TO BE", "A NAWAB.", "FORCED TO SAY", "“NOTED, SIR.”"]},
+ "akshay":    {"img": "akshay",    "color": "#2454ff", "face": 0.27, "eyes": [0.56, 0.27], "text": ["HE WAKES UP", "AT 4 AM.", "I GO TO SLEEP", "AT 4 AM.", "SAME DISCIPLINE."]},
+ "ajay":      {"img": "ajay",      "color": "#f26a0a", "face": 0.30, "eyes": [0.58, 0.30], "text": ["WHEN MUMMY ASKS", "WHERE I WAS", "LAST NIGHT:", "SATSANG.", "THEN PAV BHAJI."]},
+ "shahid":    {"img": "shahid",    "shade": 0.92, "cut": [0.012, 0.045], "color": "#2f9df0", "gamma": 0.72, "face": 0.33, "eyes": [0.58, 0.34], "text": ["TAKEN 43 TRAINS", "SINCE 2007.", "STILL NO GEET."]},
+ "irrfan":    {"img": "irrfan2",   "color": "#e08a12", "block": [0.601, 0.130, 0.285, 0.475], "size": 104, "pitch": 86, "gamma": 0.85, "face": 0.34, "eyes": [0.60, 0.33], "text": ["TYPED", "“I MISS YOU.”", "DELETED IT.", "SENT THIS", "INSTEAD."]},
+ "aamir":     {"img": "aamir",     "color": "#d0131f", "face": 0.36, "eyes": [0.58, 0.34], "text": ["WHEN EVERYONE", "IS REVISING", "AND I AM SEEING", "THE SYLLABUS FOR", "THE FIRST TIME"]},
+ "yash":      {"img": "yash2",     "color": "#ec4a0c", "face": 0.25, "eyes": [0.58, 0.29], "text": ["DRAMA, DRAMA,", "DRAMA.", "I DON’T LIKE IT.", "I AVOID IT.", "BUT DRAMA", "LIKES ME."]},
+ "vicky":     {"img": "vicky",     "color": "#d0131f", "face": 0.24, "eyes": [0.58, 0.29], "text": ["MONDAY AGAIN.", "YE DUKH KAAHE", "KHATAM NAHI", "HOTA BE?"]}
+}
