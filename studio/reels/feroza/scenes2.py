@@ -127,7 +127,7 @@ def pile(t, i):
         if u > -.10:
             sink = sum(1 - math.exp(-max(0, t - (t0 + q * HALF)) * 9) for q in range(j + 1, len(PILE)) if t > t0 + q * HALF)
             fn = lambda tt, g=f, j=j, sink=sink: lay(g, j, tt - (t0 + j * HALF), sink)
-            f = blur_of(fn, t, 5, .026) if u < .01 else fn(t)
+            f = blur_of(fn, t, 15, .026) if u < .01 else fn(t)                       # 15 exposures: a smooth streak, no ghost copies
     u = t - (t0 + k * HALF)                                                       # the stone rings each time a photo lands on it
     if 0 <= u < .5:
         R = 70 + 900 * u; yy, xx = np.ogrid[0:H, 0:W]

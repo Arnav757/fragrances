@@ -140,6 +140,10 @@ Batch 2 (26 Dec 2026, seven recordings, two images). No notes on the reels; for 
 - Old TV clips and close-ups inside a frame: step back until the whole head fits (soft floor under the clip, `ROOM` in `reels/feroza/scenes2.py`), it also looks sharper. `reels/feroza/teeth.py` takes interlacing teeth off moving edges.
 - Flying pieces: one 3D frame per film frame, then freeze in mid-air on the word. Blending two 3D frames makes ghosts. The small debris has to leave his face first.
 - Optical flow can fill every second frame of a slow close-up, but not of a fast chain: the links tear.
+- Fast moves: look at every frame at full size, not only at stills between them. A photo's bottom edge showed for half a second in a rush-in, and motion blur made of 5 exposures reads as ghost copies; 15 exposures read as a camera streak.
+- Words over bright metal or a rim light: dim the metal behind the word (`k2` in `veins`, `reels/feroza/scenes1.py`), do not add an outline.
+- Instagram covers the bottom and the right edge: keep words between y 200 and 1600 on a 1920 frame, nothing important right of the icons between 950 and 1600.
+- Letters made in 3D: render six lights per word and sweep through them as the word lands.
 - Serious look, step by step: take the colour out of the world, keep one lamp colour on the person and lose it in the shadows, let the lamp follow the voice, keep a third of the frame black, one plain subtitle font. Red that fills a white robe goes flat: put the lamp near the face and let the cloth fall off.
 - Lifting a raspy old voice off film music: the separator hides half of the rasp in its "effects" track, so mix speech and effects back together and check with speech recognition.
 - Enlarging noise with `cv2.warpAffine` prints a fine grid (positions are rounded to 1/32); use `cv2.resize`. When a film face is relit: round the depth first (`smooth=7`), or steps in it draw a crack beside the nose; hold back pink (`demag`), or lips look made up; keep saturation near .6. Look at faces at full size before the long render, not after.
