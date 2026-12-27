@@ -42,18 +42,28 @@ def him(s, colour=False, dy=0, rot=0):
     return warp(f1(colour), pose(F1['cx'], F1['cy'], 540, 960 + dy, s, rot), border=cv2.BORDER_REPLICATE)
 
 
+def blast(m, cx, cy, ax, ay, R):
+    """The small stuff leaves his face first: a clear space that grows out of the middle."""
+    if R <= .02:
+        return m
+    n, lab, st, ce = cv2.connectedComponentsWithStats((m > .12).astype(np.uint8))
+    d = np.hypot((ce[:, 0] - cx) / ax, (ce[:, 1] - cy) / ay)
+    go = (d < R) & (st[:, 4] < 16000)
+    go[0] = False
+    g = cv2.dilate(go[lab].astype(np.uint8), np.ones((7, 7), np.uint8))
+    return np.where(g > 0, 0, m).astype(np.float32)
+
+
 def burst(t, i):
     u = t - T['burst']
-    q = 44 * (1 - (1 - min(u, 2.0) / 2.0) ** 2.4)
-    a, b = int(q), min(44, int(q) + 1)
-    (c0, m0), (c1, m1) = shot('burst', a), shot('burst', b)
-    w = q - a
-    m = m0 * (1 - w) + m1 * w
-    c = (c0 * m0[..., None] * (1 - w) + c1 * m1[..., None] * w)
+    q = min(41, max(0, int(round(u * FPS))))                                       # a 3D frame per film frame, and on the word everything stops in the air
+    c, m = shot('burst', q)
     push = float(inn(15.62, T['drop'], t, 3.0))
     n = notes('burst')[34] if Path(D + 'r3d/burst/notes.json').exists() else [(.5, .5), (.5, .808), (.873, .5), (.5, .192), (.127, .5)]
     cx, cy = n[0][0] * W, n[0][1] * H
     ax = max(abs(n[k][0] - n[0][0]) for k in range(1, 5)) * W; ay = max(abs(n[k][1] - n[0][1]) for k in range(1, 5)) * H
+    m = blast(m, cx, cy, ax, ay, float(ss(12, 35, q)))
+    c = c * m[..., None]
     z = lerp(1.0, 3.1, push) * (1 + .05 * u / 2.6)
     M = pose(cx, cy, lerp(cx, 540, push), lerp(cy, 960, push), z)
     if z > 1.004:
@@ -74,6 +84,7 @@ def burst(t, i):
     if push > .02:
         f = zoomblur(f, 540, 900, .22 * push, 7)
     k = float(ss(15.10, 15.18, t) * (1 - ss(15.95, 16.12, t)))
+    f = f * (1 - .62 * k * np.exp(-((yy.astype(np.float32) - 222) / 118) ** 4))[..., None]        # the metal steps back behind the word
     f = stamp(f, silver('HE DOESN’T.', 158, 6), 540, 222, lerp(1, 1.5, push), k, wipe=float(ss(15.10, 15.42, t)), shadow=.85, soft=24)
     return f
 
@@ -184,7 +195,19 @@ def oval(k, t):
         return None
     n, a, _ = REEL[k]
     j = int(np.clip(a + (t - T['strip'] - k * SLOT + .10) * FPS, 0, 39 if n != 'wave' else 26))
-    return raw(D + f'clips/{n}/u{j:04d}.jpg').astype(np.float32) / 255
+    im = raw(D + f'clips/{FOLD.get(n, n)}/u{j:04d}.jpg').astype(np.float32) / 255
+    if n in ROOM:                                                                  # a close-up: step back so the whole head fits, the missing floor is out of focus
+        up, dn = ROOM[n]
+        q = cv2.copyMakeBorder(im, up, dn, 0, 0, cv2.BORDER_REPLICATE)
+        b = cv2.GaussianBlur(q, (0, 0), 22)
+        y = np.arange(q.shape[0], dtype=np.float32)
+        e = np.clip(np.minimum(y - up, q.shape[0] - dn - 1 - y) / 60, 0, 1)[:, None, None]
+        im = q * e + b * (1 - e) * (1 - .5 * np.clip((y - (q.shape[0] - dn)) / dn, 0, 1))[:, None, None]
+    return im
+
+
+FOLD = dict(grin='grin_c', tee='tee_c')
+ROOM = dict(wave=(60, 330), grin=(90, 420), tee=(40, 130))
 
 
 def scroll(t):
@@ -235,7 +258,7 @@ def chain(o, t, z, content=True, n=1):
             pic = pic * (1 - .6 * np.clip((d - .80) / .24, 0, 1) ** 1.5)[..., None]
             f = over(f, pic, e)
     sh = cv2.resize(cv2.GaussianBlur(cv2.resize(m, (W // 4, H // 4), interpolation=cv2.INTER_AREA), (0, 0), 5), (W, H))
-    sh = warp(sh, np.float64([[1, 0, 20], [0, 1, 34]]))
+    sh = warp(sh, np.float64([[1, 0, 20], [0, 1, 34]]), border=cv2.BORDER_REPLICATE)
     inside = 0
     f = f * (1 - .42 * sh * (1 - m))[..., None]
     return over(f, c, m)
@@ -287,24 +310,23 @@ PAD = .8
 
 @functools.lru_cache(6)
 def roomy(k):
-    """The photo with soft surroundings, for looking at it through a glass that is wider than it."""
+    """The photo with soft surroundings on every side, for looking at it through a glass that is bigger than it."""
     im = glass(k)[0]
     h, w = im.shape[:2]
-    p = int(w * PAD)
-    q = cv2.copyMakeBorder(cv2.resize(im, (w // 8, h // 8), interpolation=cv2.INTER_AREA), 0, 0, p // 8, p // 8, cv2.BORDER_REPLICATE)
+    p, v = int(w * PAD) // 8 * 8, int(h * .4) // 8 * 8
+    q = cv2.copyMakeBorder(cv2.resize(im, (w // 8, h // 8), interpolation=cv2.INTER_AREA), v // 8, v // 8, p // 8, p // 8, cv2.BORDER_REPLICATE)
     q = cv2.GaussianBlur(q, (0, 0), 14)
-    q = cv2.resize(q, (w + 2 * (p // 8) * 8, h), interpolation=cv2.INTER_CUBIC) * .8
-    p = p // 8 * 8
-    x = np.arange(w, dtype=np.float32)
-    e = np.clip(np.minimum(x, w - 1 - x) / 70, 0, 1)[None, :, None]
-    e = e * e * (3 - 2 * e)
-    q[:, p:p + w] = q[:, p:p + w] * (1 - e) + im * e
-    return q.astype(np.float32), p
+    q = cv2.resize(q, (w + 2 * p, h + 2 * v), interpolation=cv2.INTER_CUBIC) * .8
+    x, y = np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32)
+    e = np.clip(np.minimum(x, w - 1 - x) / 70, 0, 1)[None, :] * np.clip(np.minimum(y / 40, (h - 1 - y) / 90), 0, 1)[:, None]
+    e = (e * e * (3 - 2 * e))[..., None]
+    q[v:v + h, p:p + w] = q[v:v + h, p:p + w] * (1 - e) + im * e
+    return q.astype(np.float32), p, v
 
 
 def through(k, M):
-    q, p = roomy(k)
-    M = M.copy(); M[:, 2] -= M[:, 0] * p
+    q, p, v = roomy(k)
+    M = M.copy(); M[:, 2] -= M[:, 0] * p + M[:, 1] * v
     return warp(q, M, border=cv2.BORDER_REPLICATE)
 
 
@@ -481,6 +503,14 @@ def crowd(t, i):
 
 
 # ------------------------------------------------------------------ 28.41  man balwan, laage chattan
+@functools.lru_cache(1)
+def standing():
+    c = img('h1_cut').copy()
+    q = c[1225:1345, 188:262, 3]                                                   # a scrap of the street left inside the loop of his own bracelet
+    q[q < 225] = 0
+    return c
+
+
 def ring(t, i):
     u = t - T['ring']
     k = min(94, max(0, i - round(T['ring'] * FPS)))
@@ -488,17 +518,17 @@ def ring(t, i):
     e = float(out(-.02, .30, u, 3))
     # the sun behind him
     yy, xx = np.ogrid[0:H, 0:W]
-    d = np.sqrt((xx - 540) ** 2 + (yy - 760) ** 2).astype(np.float32)
+    d = np.sqrt((xx - 540) ** 2 + (yy - 830) ** 2).astype(np.float32)
     f = over(f, np.broadcast_to(FIRE * 1.02, f.shape), np.clip((430 * e * (1 + .03 * math.sin(u * 4)) - d) / 2 + .5, 0, 1))
     b, bm = shot_('ring', k, '_b')
     f = over(f, b * .86, bm)
     k2 = u - 4.2 * HALF
     if k2 < -.06:
-        f = word(f, jewel('Man', 2), 300, 235, 460, u, -4); f = word(f, jewel('Balwan', 2), 690, 400, 760, u - 1.0 * HALF, -4)
+        f = word(f, jewel('Man', 2), 290, 176, 500, u, -4); f = word(f, jewel('Balwan', 2), 560, 376, 930, u - 1.0 * HALF, -4)
     else:
-        f = word(f, jewel('Laage', 2), 330, 235, 540, k2, -4); f = word(f, jewel('Chattan', 2), 650, 400, 800, k2 - 1.0 * HALF, -4)
-    c = img('h1_cut')
-    s = 1.17 * (1 + .012 * math.exp(-(u % (2 * HALF)) * 9)) * lerp(1.18, 1, e)
+        f = word(f, jewel('Laage', 2), 330, 172, 580, k2, -4); f = word(f, jewel('Chattan', 2), 560, 376, 940, k2 - 1.0 * HALF, -4)
+    c = standing()
+    s = 1.0 * (1 + .012 * math.exp(-(u % (2 * HALF)) * 9)) * lerp(1.18, 1, e)
     M = pose(486, 1441, 540, 1935, s)
     a = warp(c[..., 3].astype(np.float32) / 255, M)
     sh = cv2.resize(cv2.GaussianBlur(cv2.resize(a, (W // 4, H // 4)), (0, 0), 9), (W, H))

@@ -396,7 +396,7 @@ elif shot == 'ring':
             o.hide_render = (o.matrix_world.translation.y < 0) != (part == 'f')
 
 for i in frames(spec):
-    todo = [('', None)] if shot != 'ring' else [('_f', 'f'), ('_b', 'b')]
+    todo = [('', None)] if shot != 'ring' else [('_' + q, q) for q in os.environ.get('HALF', 'fb')]
     for suf, p in todo:
         fn = f'{out}/f{i:04d}{suf}.png'
         if os.path.exists(fn):
