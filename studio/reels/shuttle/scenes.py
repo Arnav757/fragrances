@@ -31,9 +31,9 @@ def five(t, i):
     u = t - T['five']; dawn = float(ss(0, 1.4, u))
     sky = lerp(hexa('071018'), hexa('10222b'), dawn); low = lerp(hexa('0a1a18'), hexa('d9774a'), dawn * .8)
     f = np.broadcast_to((sky + (low - sky) * np.clip((yy() - 700) / 1300, 0, 1)[..., None] ** 1.6), (H, W, 3)).astype(np.float32).copy()
-    e = float(back(.02, .30, u, 1.2)); p = fit('5:00', 1010, CHALK, -6, k=1.85)
-    f = stamp(f, p, 540, 690 + 240 * (1 - e), 1 + .02 * u, min(1, u / .08), shadow=0)
-    f = stamp(f, paint('IN THE MORNING', 74, CHALK, 10, wght=600), 540, 268, 1, float(ss(.30, .5, u)), shadow=.2)
+    e = float(back(.02, .30, u, 1.2)); p = fit('5:00', 1010, CHALK, -6, k=1.5)
+    f = stamp(f, p, 540, 730 + 240 * (1 - e), 1 + .02 * u, min(1, u / .08), shadow=0)
+    f = stamp(f, paint('IN THE MORNING', 74, CHALK, 10, wght=600), 540, 262, 1, float(ss(.30, .5, u)), shadow=.2)
     f = put(f, '1_001', 505, 1480 + 90 * (1 - float(out(0, .5, u))), 1.10 + .03 * u, crop=(.30, .30, .82, 1.0), shadow=.6, soft=40, grade=lambda c: np.clip(c * lerp(np.array([1.0, .85, .75], np.float32) * .62, np.array([.80, .92, 1.08], np.float32), dawn), 0, 1))
     n = int(np.clip(20 + (1 - u / 1.4) * 14, 14, 40)); c, m = shot('rush', n)                                 # the shuttle, high above her
     M = pose(540, 960, 800 - 30 * u, 470 + 260 * u * u, .55); return over(f, warp(c, M), warp(m, M))
@@ -71,11 +71,11 @@ def father(t, i):
     u = t - T['father']; f = wall(hexa('2a1440'), .5, .4, .25, .8)
     y = [1974, 1977, 1979, 1980][int(np.clip((t - 8.15) / .13, 0, 3))]                                       # a scoreboard that stops on his year
     if t > 8.1:
-        p = fit(str(y), 860, hexa('f3c6d8'), -4, k=1.0); f = stamp(f, p, 540, 470, 1, 1, shadow=0)
+        p = fit(str(y), 860, hexa('f3c6d8'), -4, k=1.0); f = stamp(f, p, 540, 492, 1, 1, shadow=0)
     e = float(out(0, .5, u, 4)); f = rect(f, card(pic('2_020'), 700, 780, .5, .26, 1.0 + .02 * u), 540, 1010 + 1100 * (1 - e), 1, -3 + 8 * (1 - e), edge=22, shadow=.7, soft=34)
     for w, a, q, s in (('FIRST INDIAN TO WIN', 8.05, 1490, 108), ('THE ALL ENGLAND', 8.92, 1600, 132)):
         f = stamp(f, paint(w, s, CHALK, 3, wght=800), 540, q, 1, float(ss(a, a + .16, t)), wipe=float(ss(a, a + .35, t)), shadow=.6)
-    return stamp(f, paint('HER FATHER, PRAKASH PADUKONE', 46, CHALK, 5, wght=600), 540, 238, 1, float(ss(7.35, 7.6, t)), shadow=.5)
+    return stamp(f, paint('HER FATHER, PRAKASH PADUKONE', 46, CHALK, 5, wght=600), 540, 222, 1, float(ss(7.35, 7.6, t)), shadow=.5)
 
 
 # ---------------------------------------------------------------- 10.05  national level
@@ -95,7 +95,7 @@ def fall(t, i):
     n = int(np.clip(round((t - 12.0) * 30), 0, 61))
     hit = 12.98                                                                   # the cork reaches the word
     dy = 1100 * float(inn(hit, hit + .62, t, 2)); rot = 9 * float(ss(hit, hit + .5, t))
-    f = stamp(f, paint('THEN SHE LET IT', 96, CHALK, 8, wght=600), 540, 1010, 1, float(ss(12.10, 12.3, t) * (1 - ss(12.9, 13.1, t))), shadow=.2)
+    f = stamp(f, paint('THEN SHE LET IT', 96, CHALK, 8, wght=600), 540, 940, 1, float(ss(12.10, 12.3, t) * (1 - ss(12.9, 13.1, t))), shadow=.2)
     q = .985 if hit < t < hit + .07 else 1
     f = stamp(f, fit('DROP', 960, CHALK, 0, k=1.35), 540, 1330 + dy, q, float(ss(12.55, 12.68, t)), rot, shadow=.3)
     return cock(f, 'fall', n, shadow=.3)
@@ -196,11 +196,11 @@ def world(t, i):
     n, cx, cy = (('6_113', .5, .5), ('6_121', .47, .5))[k]; v = u if not k else t - 30.30; e = float(out(0, .45, v, 4))
     im = card(pic(n), W, H, cx, cy, lerp(1.30, 1.0, e) * (1 + .045 * v)); g = mono(im, hexa('f0b0a8') * .72, 1.15)
     m = card(np.repeat(cut(n)[1][..., None], 3, 2), W, H, cx, cy, lerp(1.30, 1.0, e) * (1 + .045 * v))[..., :1]                    # the world loses its colour, she keeps hers
-    f = g * (1 - m) + im * m; q = np.random.default_rng(5 + k)
+    g = feathers(g, t, 21, 8, .9, .9); f = g * (1 - m) + im * m; q = np.random.default_rng(5 + k)
     for j in range(20):                                                            # photographers, small lights, never the whole frame
         a = q.uniform(.05, 1.85); x = q.choice([q.uniform(40, 250), q.uniform(830, 1040)]); f = star(f, x, q.uniform(330, 900), q.uniform(90, 190), .9 * math.exp(-max(0, v - a) * 9) * (v > a), CREAM, 20)
     f = f * (1 - .62 * np.clip((yy() - 1300) / 300, 0, 1))[..., None] * (1 - .50 * np.clip((420 - yy()) / 300, 0, 1))[..., None]
-    f = feathers(f, t, 21, 5, .9, .9); f = fly(f, t, 28.27, (1430, 1500), (-350, 500), .27, 1.15); f = fly(f, t, 30.17, (-350, 1300), (1430, 420), .27, 1.15)
+    f = fly(f, t, 28.27, (1430, 1500), (-350, 500), .27, 1.15); f = fly(f, t, 30.17, (-350, 1300), (1430, 420), .27, 1.15)
     if not k: return lyric(f, [('chaahe jise', 28.45)], t, 1470, 180)
     return lyric(f, [('door se', 30.30), ('duniya', 30.75)], t, 1390, 180)
 
@@ -210,7 +210,7 @@ def near(t, i):
     u = t - T['near']; im = mono(pic('5_088'), None, 1.05); back_ = float(ss(35.05, 35.6, t))
     f = card(im, W, H, .5, .45, 1.10 - .03 * u) * .95
     f = f * (1 - .85 * np.clip((yy() - 1180) / 420, 0, 1))[..., None]
-    f = feathers(f, t, 33, 6, .85, .8)
+    f = feathers(f, t, 33, 8, .85, .8, (600, 620, 430))
     f = lyric(f, [('woh mere kareeb hai', 32.25)], t, 1300, 96, sh=.6)
     f = stamp(f, paint('HAPPY BIRTHDAY, DEEPIKA', 78, CHALK, 5, wght=700), 540, 1450, 1, float(ss(33.3, 33.6, t)), wipe=float(ss(33.3, 33.8, t)), shadow=.5)
     f = stamp(f, paint('5 JANUARY', 50, CHALK, 14, wght=500), 540, 1535, 1, float(ss(33.7, 34.0, t)), shadow=.4)

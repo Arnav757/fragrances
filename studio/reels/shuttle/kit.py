@@ -110,7 +110,7 @@ def bird(i):
     a = a[max(0, y.min() - 4):y.max() + 5, max(0, x.min() - 4):x.max() + 5]; return a[..., :3], a[..., 3]
 
 
-def fly(f, t, t0, p0, p1, dur=.30, s=.8, arc=0.0, n=9, soft=1.0):
+def fly(f, t, t0, p0, p1, dur=.30, s=.8, arc=0.0, n=26, soft=.55):
     """The shuttlecock crosses the frame, cork first, with real motion blur."""
     u = (t - t0) / dur
     if not -.1 < u < 1.1: return f
@@ -131,12 +131,12 @@ def plume():
     g = g * (.95 + .05 * np.sin((yy_ + x * .8) * .9)); g[:, w // 2 - 1:w // 2 + 2] *= .84; return g.astype(np.float32) * CHALK, m.astype(np.float32) / 255
 
 
-def feathers(f, t, seed, n=9, a=.9, big=1.0):
+def feathers(f, t, seed, n=9, a=.9, big=1.0, clear=None):
     """Loose feathers rocking down, each on its own path."""
     q = np.random.default_rng(seed)
     for _ in range(n):
         x, y, s, v, p, w = q.uniform(0, W), q.uniform(0, H + 400), q.uniform(.22, .75) * big, q.uniform(150, 330), q.uniform(0, 6.3), q.uniform(1.6, 2.6)
-        yy_ = (y + v * (.5 + s) * t) % (H + 400) - 200; k = math.sin(w * t + p); f = stamp(f, plume(), x + 90 * k, yy_, s, a, 55 * math.cos(w * t + p) + 100, shadow=.25, soft=8)
+        yy_ = (y + v * (.5 + s) * t) % (H + 400) - 200; k = math.sin(w * t + p); f = stamp(f, plume(), x + 90 * k, yy_, s, a * (1 if clear is None else float(ss(clear[2], clear[2] + 120, math.hypot(x + 90 * k - clear[0], yy_ - clear[1])))), 55 * math.cos(w * t + p) + 100, shadow=.25, soft=8)
     return f
 
 

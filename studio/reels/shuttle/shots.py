@@ -36,7 +36,7 @@ def main():
         u = i / (LEN[name] - 1); t = i / 30
         if name == 'rush':
             # far away and small, then past the lens; cork leads
-            if i == a: C = camera(s, (0, -12, 0), (0, 0, 0), 60)
+            if s.camera is None: C = camera(s, (0, -12, 0), (0, 0, 0), 60)
             y = 15 * (1 - ease(u * 1.02)) ** 1.3 - 9.9 * ease((u - .55) / .45) ** 2
             P.location = (.9 * math.sin(2.2 * u) * (1 - u), y, 1.6 * (1 - u) ** 2 - .1)
             for o in bpy.data.objects:
@@ -45,10 +45,10 @@ def main():
                     o.location = Vector(o['at']) * .8 + P.location - Vector((0, 1.5, 0))
             P.rotation_euler = (Matrix.Rotation(math.radians(-78 - 10 * math.sin(3 * u)), 4, 'X') @ Matrix.Rotation(5.4 * t, 4, 'Z')).to_euler()
         elif name == 'spin':                                                     # side view, cork up: flies across the cuts
-            if i == a: C = camera(s, (0, -11.5, 0), (0, 0, 0), 90)
+            if s.camera is None: C = camera(s, (0, -11.5, 0), (0, 0, 0), 90)
             P.rotation_euler = (Matrix.Rotation(math.radians(168), 4, 'X') @ Matrix.Rotation(math.radians(22.5 * i / 8), 4, 'Z') @ Matrix.Translation((0, 0, -1.05))).to_euler(); P.location = (0, 0, 1.05)
         elif name == 'fall':
-            if i == a: C = camera(s, (0, -11.5, 0), (0, 0, 0), 62)
+            if s.camera is None: C = camera(s, (0, -11.5, 0), (0, 0, 0), 62)
             z = 3.7 - 8.6 * (u ** 1.5)
             tip = math.radians(180 * ease(u / .42) * 1.0 + 16 * math.sin(9 * u) * math.exp(-3.5 * u))
             P.location = (.35 * math.sin(4 * u), 0, z)
