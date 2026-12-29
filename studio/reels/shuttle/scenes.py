@@ -15,10 +15,11 @@ def court(z=1.0, dy=0.0, col=COURT):
 
 # ---------------------------------------------------------------- 0.0  before the films, there was this
 def rush(t, i):
-    f = court(1 + .10 * t, 26 * t) * float(.55 + .45 * ss(0, .5, t))
-    for w, a, y, k in (('BEFORE', .32, 420, 1.75), ('THE FILMS', .62, 860, 1.75)):
+    f = court(1 + .10 * t, 26 * t)
+    for w, a, y, k in (('BEFORE', .16, 350, 1.15), ('THE FILMS', .62, 655, 1.15)):
         u = float(out(a - .04, a + .20, t)); p = fit(w, 900, CHALK, 4, k=k)
         f = stamp(f, p, 540, y + 60 * (1 - u), 1 + .02 * t, u, shadow=.35)
+    e = float(back(-.08, .22, t, 1.4)); f = put(f, '1_000', 540, 1935 + 900 * (1 - e), .47 + .02 * t, crop=(.06, 0, .94, 1), anchor=(.5, 1), shadow=.55, soft=40)
     n = min(57, i)
     if n > 0: f = cock(f, 'rush', n, shadow=.35)
     if t > 1.93: f = f * 0 + court(1.2, 50) * (1 - float(ss(1.93, 2.33, t))) * .9
@@ -113,6 +114,11 @@ def money(t, i):
         k = 1 + .06 * math.exp(-max(0, t - 15.15) * 14) * (t > 15.15); f = stamp(f, p, 540, 500, k, float(ss(a, a + .1, t)), shadow=0)
     f = stamp(f, paint('SHE BORROWED', 120, hexa('9a1c3c'), 3, wght=800), 540, 500, 1 + .05 * u, float(ss(14.12, 14.22, t) * (1 - ss(14.38, 14.42, t))), shadow=0)
     f = stamp(f, paint('BORROWED FROM HER MOTHER', 82, hexa('9a1c3c'), 3, wght=700), 540, 825, 1, float(ss(15.75, 15.95, t)), shadow=0)
+    for k in range(4):                                                            # empty prints first; at the word they become her
+        v = t - (14.95 + .22 * k)
+        if v > 0:
+            e = float(out(0, .18, v, 3)); g = np.full((700, 560, 3), .30 + .05 * k, np.float32) * np.array([.92, .97, 1.0], np.float32)
+            f = rect(f, g, 540 + (60, -50, 40, -20)[k], 1285 + 900 * (1 - e) + (15, -15, 0, 10)[k], 1, (9, -6, 4, -9)[k] + 14 * (1 - e) - 1.5 * v * (-1) ** k, shadow=.4, edge=20)
     if t > 16.42:                                                                 # the photographs land on the money
         for k, (n, cx, cy) in enumerate(SHOTS):
             v = t - (16.42 + .15 * k)
@@ -148,15 +154,16 @@ def bloom(t, i):
     u = t - T['bloom']; n = int(np.clip(round(u * 30), 0, 83)); f = wall(ROSE, .5, .5, .20, .9)
     r = (np.arctan2(yy() - 960, xx() - 540) / (2 * np.pi) * 16 + u * .5) % 1                                    # rays behind the feathers, like a film poster of the 70s
     f = f * (1 - .16 * ss(.48, .52, r) * (1 - ss(.96, 1.0, r)))[..., None]
-    f = cock(f, 'bloom', n, shadow=.4)
+    dive = float(inn(23.45, T['lucky'], t, 2.6)); Z = (1 + .025 * math.sin(u * 6.6) * (u > .8)) * (1 + 3.4 * dive); M = pose(540, 960, 540, 960, Z, -13 * u)
+    c, m = shot('bloom', n); c, m = warp(c * m[..., None], M), warp(m, M); sh = cv2.resize(cv2.GaussianBlur(cv2.resize(m, (W // 4, H // 4)), (0, 0), 9), (W, H)); f = f * (1 - .4 * np.roll(sh, 30, 0))[..., None]; f = f * (1 - m)[..., None] + c
     f = feathers(f, t, 8, 6, .8, .7); e = float(back(.30, .75, u, 1.3))
     if u > .30:
-        R = 206 * e; m = ellipse(540, 960, R, R, 0, (W, H), 1.2); rim = ellipse(540, 960, R + 12, R + 12, 0, (W, H), 1.2)
-        im = pic('3_053'); s = lerp(1.0, .94, min(1, u / 3)) * 560 / im.shape[0]
+        R = 206 * e * Z; m = ellipse(540, 960, R, R, 0, (W, H), 1.2); rim = ellipse(540, 960, R + 12, R + 12, 0, (W, H), 1.2)
+        im = pic('3_053'); s = lerp(1.0, .94, min(1, u / 3)) * 560 / im.shape[0] * Z
         p = warp(im, pose(.50 * im.shape[1], .42 * im.shape[0], 540, 960, s), border=cv2.BORDER_REPLICATE); f = over(f, np.broadcast_to(CREAM, f.shape), rim); f = over(f, p, m)
     f = f + (blob(540, 960, 1000, p=1.2) * .9 * math.exp(-u * 9))[..., None] * CREAM
-    f = lyric(f, [('aayi aisi raat', 20.30)], t, 300, 150); f = lyric(f, [('hai jo', 21.6)], t, 1560, 150)
-    return f
+    f = lyric(f, [('aayi aisi raat', 20.30)], t, 300, 150) if dive < .02 else f; f = lyric(f, [('hai jo', 21.6)], t, 1560, 150) if dive < .02 else f
+    return zoomblur(f, 540, 960, .16 * dive) if dive > .02 else f
 
 
 # ---------------------------------------------------------------- 23.95  bahut khushnaseeb hai: one film per beat, one colour per film
@@ -215,4 +222,4 @@ def near(t, i):
     f = stamp(f, paint('HAPPY BIRTHDAY, DEEPIKA', 78, CHALK, 5, wght=700), 540, 1450, 1, float(ss(33.3, 33.6, t)), wipe=float(ss(33.3, 33.8, t)), shadow=.5)
     f = stamp(f, paint('5 JANUARY', 50, CHALK, 14, wght=500), 540, 1535, 1, float(ss(33.7, 34.0, t)), shadow=.4)
     f = stamp(f, paint('FORMA', 44, CHALK, 26, wght=600), 540, 1640, 1, float(ss(34.1, 34.5, t)), shadow=.3)
-    return f * (1 - back_) + court(1, 0) * .55 * back_
+    return f * (1 - back_) + court(1, 0) * back_
