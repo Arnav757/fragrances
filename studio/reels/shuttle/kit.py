@@ -101,3 +101,48 @@ def cock(f, name, i, a=1.0, shadow=.5, size=(W, H), dim=1.0):
 
 def mono(im, tint=None, k=1.1):
     g = np.clip((grey(im) - .5) * k + .5, 0, 1); return g if tint is None else np.clip(g * tint, 0, 1)
+
+
+@functools.lru_cache(8)
+def bird(i):
+    """The shuttlecock from the side, trimmed, cork up."""
+    a = cv2.imread(D + f'r3d/spin/f{i % 8:04d}.png', cv2.IMREAD_UNCHANGED).astype(np.float32) / 255; y, x = np.where(a[..., 3] > .02)
+    a = a[max(0, y.min() - 4):y.max() + 5, max(0, x.min() - 4):x.max() + 5]; return a[..., :3], a[..., 3]
+
+
+def fly(f, t, t0, p0, p1, dur=.30, s=.8, arc=0.0, n=9, soft=1.0):
+    """The shuttlecock crosses the frame, cork first, with real motion blur."""
+    u = (t - t0) / dur
+    if not -.1 < u < 1.1: return f
+    c, m = bird(int(t * 60)); acc = np.zeros((H, W, 3), np.float32); al = np.zeros((H, W), np.float32)
+    P = lambda q: (lerp(p0[0], p1[0], q), lerp(p0[1], p1[1], q) - arc * 4 * q * (1 - q))
+    for j in range(n):
+        q = u + (j / (n - 1) - .5) * soft / 30 / dur; x, y = P(q); x2, y2 = P(q + .01); rot = math.degrees(math.atan2(y2 - y, x2 - x)) + 90
+        M = pose(c.shape[1] / 2, c.shape[0] * .35, x, y, s, rot); mm = warp(m, M); acc += warp(c, M) * mm[..., None]; al += mm
+    return f * (1 - (al / n)[..., None]) + acc / n
+
+
+@functools.lru_cache(1)
+def plume():
+    """One loose feather."""
+    h, w = 300, 110; m = np.zeros((h, w), np.uint8); v = np.linspace(0, 1, 40); hw = np.interp(v, [0, .1, .5, .85, 1], [10, 30, 46, 36, 4]); y = 14 + v * 215
+    P = np.r_[np.c_[w / 2 - hw, y], np.c_[w / 2 + hw, y][::-1]]; cv2.fillPoly(m, [np.int32(P * 8)], 255, cv2.LINE_AA, 3); cv2.line(m, (w // 2, 20), (w // 2, h - 8), 255, 3, cv2.LINE_AA)
+    g = np.linspace(1.0, .86, w)[None, :, None] * np.ones((h, 1, 3), np.float32); x = np.abs(np.arange(w) - w / 2)[None, :, None]; yy_ = np.arange(h)[:, None, None]
+    g = g * (.95 + .05 * np.sin((yy_ + x * .8) * .9)); g[:, w // 2 - 1:w // 2 + 2] *= .84; return g.astype(np.float32) * CHALK, m.astype(np.float32) / 255
+
+
+def feathers(f, t, seed, n=9, a=.9, big=1.0):
+    """Loose feathers rocking down, each on its own path."""
+    q = np.random.default_rng(seed)
+    for _ in range(n):
+        x, y, s, v, p, w = q.uniform(0, W), q.uniform(0, H + 400), q.uniform(.22, .75) * big, q.uniform(150, 330), q.uniform(0, 6.3), q.uniform(1.6, 2.6)
+        yy_ = (y + v * (.5 + s) * t) % (H + 400) - 200; k = math.sin(w * t + p); f = stamp(f, plume(), x + 90 * k, yy_, s, a, 55 * math.cos(w * t + p) + 100, shadow=.25, soft=8)
+    return f
+
+
+def echo(f, n, x, y, s, rot, anchor, cols, e, crop=None):
+    """Flat coloured copies of her outline that spread out behind her when the cut lands."""
+    c, m = cut(n, crop)
+    for k in range(len(cols), 0, -1):
+        f = stamp(f, (np.ones_like(c) * cols[k - 1], m), x + 30 * k * e, y, s * (1 + .055 * k * e), 1, rot, anchor, shadow=0, soft=2)
+    return f

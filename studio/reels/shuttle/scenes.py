@@ -61,7 +61,8 @@ def boxes(t, i):
         u = t - 6.0; e = float(out(0, .26, u, 4))
         w, h = int(lerp(940, W + 12, e)), int(lerp(560, H + 12, e)); im = card(pic('1_000'), w, h, .5, .3, 1.0 + .02 * u)
         f = rect(f, im, 540, lerp(1530, 960, e), shadow=.4)
-        f = stamp(f, paint('AGAIN.', 330, CHALK, 0), 540, 1440, 1, float(ss(.06, .18, u)), shadow=.95, soft=34)
+        for j, (q, y) in enumerate(((.42, 1690), (.24, 1190), (.06, 1440))): f = stamp(f, paint('AGAIN.', 330, CHALK, 0), 540 + 700 * (1 - float(out(q, q + .16, u, 4))) * (-1) ** j, y, 1, float(ss(q, q + .05, u)) * (1 if j == 2 else .38), shadow=.95 if j == 2 else .3, soft=34)
+        f = fly(f, t, 5.97, (-300, 1500), (1400, 420), .26, .9)
     return f
 
 
@@ -84,6 +85,7 @@ def national(t, i):
     e = float(out(0, .20, u, 4)); f = slide(f, 260 * (1 - e), 0) if e < .98 else f
     f = f * (1 - .72 * np.clip((yy() - 1230) / 340, 0, 1))[..., None]
     f = stamp(f, fit('NATIONAL', 940, CHALK, 0, k=1.25), 540, 1330, 1, float(ss(10.78, 10.9, t)), shadow=.7)
+    f = fly(f, t, 11.14, (430, 850), (-420, 250), .62, .62, 260)
     return stamp(f, paint('LEVEL', 150, CHALK, 60), 540, 1560, 1, float(ss(11.05, 11.18, t)), shadow=.7)
 
 
@@ -109,20 +111,22 @@ def money(t, i):
     if t > a:
         p = fit('₹10,000', 960, INK, 0, k=1.7) if v >= 10000 else paint(f'{v:,}', 330, INK, 0)
         k = 1 + .06 * math.exp(-max(0, t - 15.15) * 14) * (t > 15.15); f = stamp(f, p, 540, 500, k, float(ss(a, a + .1, t)), shadow=0)
+    f = stamp(f, paint('SHE BORROWED', 120, hexa('9a1c3c'), 3, wght=800), 540, 500, 1 + .05 * u, float(ss(14.12, 14.22, t) * (1 - ss(14.38, 14.42, t))), shadow=0)
     f = stamp(f, paint('BORROWED FROM HER MOTHER', 82, hexa('9a1c3c'), 3, wght=700), 540, 825, 1, float(ss(15.75, 15.95, t)), shadow=0)
     if t > 16.42:                                                                 # the photographs land on the money
         for k, (n, cx, cy) in enumerate(SHOTS):
             v = t - (16.42 + .15 * k)
             if v <= 0: continue
             e = float(out(0, .16, v, 3)); im = card(pic(n), 560, 700, cx, cy, 1.0); im = mono(im)
-            f = rect(f, im, 540 + (-70, 60, -30, 20)[k], 1285 + (20, -20, 25, 0)[k], lerp(1.4, 1.0, e), (-8, 6, -3, 2)[k] + 10 * (1 - e) * (-1) ** k, min(1, v / .05), shadow=.45, edge=20)
+            f = rect(f, im, 540 + (-70, 60, -30, 20)[k], 1285 + (20, -20, 25, 0)[k], lerp(1.4, 1.0, e) * (1 + .03 * v), (-8, 6, -3, 2)[k] - 3 * v * (-1) ** k + 10 * (1 - e) * (-1) ** k, min(1, v / .05), shadow=.45, edge=20)
     return f
 
 
 # ---------------------------------------------------------------- 17.05  one day, i'll make you proud
 def girl(t, i):
     u = t - T['girl']; rushin = float(inn(19.55, T['bloom'], t, 3)); f = wall(hexa('0b2a5c'), .5, .38, .20, .8)
-    z = lerp(.68, .73, u / 3.2) * (1 + 2.0 * rushin)
+    z = lerp(.64, .75, u / 3.2) * (1 + 2.0 * rushin)
+    f = feathers(f, t, 4, 7, .55, .8)
     f = put(f, '2_031', 540, lerp(1960, 1500, rushin), z, anchor=(.5, lerp(1.0, .62, rushin)), shadow=.5, soft=50)
     k = (1 - rushin) ** 3
     f = f * (1 - .78 * k * np.clip((yy() - 1230) / 360, 0, 1))[..., None]
@@ -145,7 +149,7 @@ def bloom(t, i):
     r = (np.arctan2(yy() - 960, xx() - 540) / (2 * np.pi) * 16 + u * .5) % 1                                    # rays behind the feathers, like a film poster of the 70s
     f = f * (1 - .16 * ss(.48, .52, r) * (1 - ss(.96, 1.0, r)))[..., None]
     f = cock(f, 'bloom', n, shadow=.4)
-    e = float(back(.30, .75, u, 1.3))
+    f = feathers(f, t, 8, 6, .8, .7); e = float(back(.30, .75, u, 1.3))
     if u > .30:
         R = 206 * e; m = ellipse(540, 960, R, R, 0, (W, H), 1.2); rim = ellipse(540, 960, R + 12, R + 12, 0, (W, H), 1.2)
         im = pic('3_053'); s = lerp(1.0, .94, min(1, u / 3)) * 560 / im.shape[0]
@@ -173,11 +177,16 @@ def lucky(t, i):
     k = max(j for j, q in enumerate(FILMS) if t >= q[0] - 1e-4); a, n, col, name, year = FILMS[k]; u = t - a
     f = wall(col, .5, .45, .22, .85); e = float(back(0, .28, u, 1.3))
     f = fan(f, 540, 900, 760 * (.6 + .4 * e), -14 * u + 50 * (1 - e), np.clip(col * 1.0 + .20, 0, 1))
-    y = dict(zip(('3_048', '7_131', '7_145', '4_079'), ((1935, .62, (0, 0, 1, 1)), (1960, .92, (0, 0, 1, 1)), (1960, .935, (0, 0, 1, 1)), (1085, .60, (0, 0, 1, 1)))))[n]
+    y = dict(zip(('3_048', '7_131', '7_145', '4_079'), ((1935, .72, (0, 0, 1, 1)), (1960, .92, (0, 0, 1, 1)), (1960, .935, (0, 0, 1, 1)), (1085, .60, (0, 0, 1, 1)))))[n]
     bottom = y[0] > 1500
-    f = put(f, n, 540, y[0] + 160 * (1 - e), y[1] * (.92 + .08 * e) * (1 + .03 * u), rot=(-1) ** k * 3 * (1 - e), crop=y[2], anchor=(.5, 1 if bottom else .5), shadow=.55, soft=34)
+    f = feathers(f, t, 11, 9, .95)
+    X, Y, Z, Q = 540 + 14 * math.sin(2.2 * u), y[0] + 160 * (1 - e), y[1] * (.90 + .10 * e) * (1 + .055 * u + .022 * math.exp(-max(0, u - .55) * 9) * (u > .55)), (-1) ** k * (4 * (1 - e) - 1.2 * u)
+    f = echo(f, n, X, Y, Z, Q, (.5, 1 if bottom else .5), [CREAM, np.clip(col * .55, 0, 1)], float(back(.04, .34, u, 1.5)) * (1 - .25 * u))
+    f = put(f, n, X, Y, Z, rot=Q, crop=y[2], anchor=(.5, 1 if bottom else .5), shadow=.55, soft=34)
     f = f * (1 - .70 * np.clip((yy() - 1330) / 300, 0, 1))[..., None]
     f = lyric(f, [(('bahut', 'khush', 'naseeb', 'hai')[k], a)], t, 1440, 260)
+    for j in range(1, 4): f = fly(f, t, FILMS[j][0] - .13, *(((-350, 1250), (1430, 500)), ((1430, 1300), (-350, 420)), ((-350, 480), (1430, 1350)))[j - 1], .27, 1.15)
+    f = fly(f, t, 28.27, (1430, 1500), (-350, 500), .27, 1.15)
     return stamp(f, paint(f'{name}  {year}', 54, CREAM, 6, wght=700), 540, 1600, 1, float(ss(.05, .2, u)), shadow=.6)
 
 
@@ -185,12 +194,13 @@ def lucky(t, i):
 def world(t, i):
     u = t - T['world']; f = wall(RED, .5, .55, .10, .8); k = t >= 30.30
     n, cx, cy = (('6_113', .5, .5), ('6_121', .47, .5))[k]; v = u if not k else t - 30.30; e = float(out(0, .45, v, 4))
-    im = card(pic(n), W, H, cx, cy, lerp(1.22, 1.0, e) * (1 + .012 * v)); g = mono(im, hexa('f0b0a8') * .72, 1.15)
-    m = card(np.repeat(cut(n)[1][..., None], 3, 2), W, H, cx, cy, lerp(1.22, 1.0, e) * (1 + .012 * v))[..., :1]                    # the world loses its colour, she keeps hers
+    im = card(pic(n), W, H, cx, cy, lerp(1.30, 1.0, e) * (1 + .045 * v)); g = mono(im, hexa('f0b0a8') * .72, 1.15)
+    m = card(np.repeat(cut(n)[1][..., None], 3, 2), W, H, cx, cy, lerp(1.30, 1.0, e) * (1 + .045 * v))[..., :1]                    # the world loses its colour, she keeps hers
     f = g * (1 - m) + im * m; q = np.random.default_rng(5 + k)
-    for j in range(9):                                                            # photographers, small lights, never the whole frame
-        a = q.uniform(.1, 1.8); x = q.choice([q.uniform(40, 250), q.uniform(830, 1040)]); f = star(f, x, q.uniform(330, 900), q.uniform(90, 190), .9 * math.exp(-max(0, v - a) * 9) * (v > a), CREAM, 20)
+    for j in range(20):                                                            # photographers, small lights, never the whole frame
+        a = q.uniform(.05, 1.85); x = q.choice([q.uniform(40, 250), q.uniform(830, 1040)]); f = star(f, x, q.uniform(330, 900), q.uniform(90, 190), .9 * math.exp(-max(0, v - a) * 9) * (v > a), CREAM, 20)
     f = f * (1 - .62 * np.clip((yy() - 1300) / 300, 0, 1))[..., None] * (1 - .50 * np.clip((420 - yy()) / 300, 0, 1))[..., None]
+    f = feathers(f, t, 21, 5, .9, .9); f = fly(f, t, 28.27, (1430, 1500), (-350, 500), .27, 1.15); f = fly(f, t, 30.17, (-350, 1300), (1430, 420), .27, 1.15)
     if not k: return lyric(f, [('chaahe jise', 28.45)], t, 1470, 180)
     return lyric(f, [('door se', 30.30), ('duniya', 30.75)], t, 1390, 180)
 
@@ -198,8 +208,9 @@ def world(t, i):
 # ---------------------------------------------------------------- 32.23  woh mere kareeb hai
 def near(t, i):
     u = t - T['near']; im = mono(pic('5_088'), None, 1.05); back_ = float(ss(35.05, 35.6, t))
-    f = card(im, W, H, .5, .5, 1.0 + .035 * u) * .95
+    f = card(im, W, H, .5, .45, 1.10 - .03 * u) * .95
     f = f * (1 - .85 * np.clip((yy() - 1180) / 420, 0, 1))[..., None]
+    f = feathers(f, t, 33, 6, .85, .8)
     f = lyric(f, [('woh mere kareeb hai', 32.25)], t, 1300, 96, sh=.6)
     f = stamp(f, paint('HAPPY BIRTHDAY, DEEPIKA', 78, CHALK, 5, wght=700), 540, 1450, 1, float(ss(33.3, 33.6, t)), wipe=float(ss(33.3, 33.8, t)), shadow=.5)
     f = stamp(f, paint('5 JANUARY', 50, CHALK, 14, wght=500), 540, 1535, 1, float(ss(33.7, 34.0, t)), shadow=.4)

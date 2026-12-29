@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from cock import *
 D = '/home/user/fragrances/studio/work/deepika/'
-LEN = dict(rush=58, fall=62, bloom=84)
+LEN = dict(rush=58, fall=62, bloom=84, spin=8)
 
 
 def ease(u):
@@ -44,6 +44,9 @@ def main():
                     if 'at' not in o: o['at'] = tuple(o.location)
                     o.location = Vector(o['at']) * .8 + P.location - Vector((0, 1.5, 0))
             P.rotation_euler = (Matrix.Rotation(math.radians(-78 - 10 * math.sin(3 * u)), 4, 'X') @ Matrix.Rotation(5.4 * t, 4, 'Z')).to_euler()
+        elif name == 'spin':                                                     # side view, cork up: flies across the cuts
+            if i == a: C = camera(s, (0, -11.5, 0), (0, 0, 0), 90)
+            P.rotation_euler = (Matrix.Rotation(math.radians(168), 4, 'X') @ Matrix.Rotation(math.radians(22.5 * i / 8), 4, 'Z') @ Matrix.Translation((0, 0, -1.05))).to_euler(); P.location = (0, 0, 1.05)
         elif name == 'fall':
             if i == a: C = camera(s, (0, -11.5, 0), (0, 0, 0), 62)
             z = 3.7 - 8.6 * (u ** 1.5)
